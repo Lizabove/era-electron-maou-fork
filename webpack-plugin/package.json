@@ -1,0 +1,13 @@
+{
+  "name": "ere-webpack-plugin",
+  "version": "1.0.0",
+  "main": "src/index.js",
+  "author": "UmaERA <erauma@tutanota.com>",
+  "dependencies": {
+    "@babel/core": "^7.0.0",
+    "@babel/preset-env": "^7.0.0",
+    "core-js-bundle": "^3.0.0",
+    "regenerator-runtime": "^0.14.0",
+    "semver": "^7.7.3"
+  }
+}

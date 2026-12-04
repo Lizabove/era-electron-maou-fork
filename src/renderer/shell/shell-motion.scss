@@ -1,0 +1,361 @@
+/* Obsidian Dark-Gold Theme Tokens & 4-Tier Motion System (Modern Shell Only) */
+
+.era-modern-shell[data-shell='modern'] {
+  --maou-obsidian-bg: rgba(16, 13, 22, 0.88);
+  --maou-obsidian-card: rgba(23, 19, 30, 0.86);
+  --maou-gold: #cfa86b;
+  --maou-gold-bright: #f1d399;
+  --maou-gold-border: rgba(207, 168, 107, 0.34);
+  --maou-gold-glow: rgba(241, 211, 153, 0.22);
+  --maou-dur-fast: 150ms;
+  --maou-dur-mid: 350ms;
+  --maou-ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.era-modern-shell[data-motion-level='reduced'] {
+  --maou-dur-fast: 100ms;
+  --maou-dur-mid: 180ms;
+}
+
+.era-modern-shell[data-motion-level='off'] {
+  --maou-dur-fast: 0ms;
+  --maou-dur-mid: 0ms;
+}
+
+/* Layer 1: Obsidian-gold button sheen & tactile press (never blocks pointer events) */
+.era-modern-shell .maou-sheen-btn {
+  position: relative;
+  overflow: hidden;
+  transition:
+    background-color var(--maou-dur-fast) var(--maou-ease-out),
+    border-color var(--maou-dur-fast) var(--maou-ease-out),
+    box-shadow var(--maou-dur-fast) var(--maou-ease-out),
+    transform var(--maou-dur-fast) var(--maou-ease-out);
+}
+
+.era-modern-shell[data-motion-level='full'] .maou-sheen-btn::after {
+  content: '';
+  position: absolute;
+  inset: -40% auto -40% -75%;
+  width: 48%;
+  background: linear-gradient(
+    108deg,
+    transparent 0%,
+    rgba(241, 211, 153, 0.16) 48%,
+    transparent 100%
+  );
+  transform: skewX(-18deg) translateX(-140%);
+  pointer-events: none;
+  transition: transform 420ms var(--maou-ease-out);
+}
+
+.era-modern-shell[data-motion-level='full']
+  .maou-sheen-btn:hover:not(:disabled)::after {
+  transform: skewX(-18deg) translateX(460%);
+}
+
+.era-modern-shell:not([data-motion-level='off'])
+  .maou-sheen-btn:hover:not(:disabled) {
+  box-shadow:
+    0 4px 14px rgba(0, 0, 0, 0.36),
+    0 0 0 1px rgba(241, 211, 153, 0.24);
+}
+
+.era-modern-shell:not([data-motion-level='off'])
+  .maou-sheen-btn:active:not(:disabled) {
+  transform: translateY(1px);
+  box-shadow: inset 0 2px 5px rgba(0, 0, 0, 0.45);
+}
+
+/* Layer 1: Reading stream gentle paragraph fade-in (opacity-only to avoid scroll/compositor tearing) */
+@keyframes maou-line-fade-in {
+  from {
+    opacity: 0.35;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+.era-modern-shell[data-motion-level='full'] .era-main-content > .el-row {
+  animation: maou-line-fade-in 110ms var(--maou-ease-out) both;
+}
+
+/* Layer 1: Banner crossfade helper */
+.era-modern-shell .maou-banner-layer {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 42%;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity var(--maou-dur-mid) var(--maou-ease-out);
+}
+
+.era-modern-shell .maou-banner-layer.is-visible {
+  opacity: 1;
+}
+
+/* Layer 1.5: Living Throne Hall dynamic background (Ken Burns drift, light shafts, torch flicker, mist) */
+@keyframes maou-throne-drift {
+  0% {
+    transform: scale(1.04) translate3d(-1.4%, -1.0%, 0);
+    filter: brightness(0.98) saturate(1.0);
+  }
+  50% {
+    transform: scale(1.1) translate3d(1.2%, 0.8%, 0);
+    filter: brightness(1.08) saturate(1.08);
+  }
+  100% {
+    transform: scale(1.06) translate3d(-0.6%, 1.1%, 0);
+    filter: brightness(1.02) saturate(1.03);
+  }
+}
+
+@keyframes maou-throne-drift-reduced {
+  0% {
+    transform: scale(1.02);
+  }
+  100% {
+    transform: scale(1.05);
+  }
+}
+
+@keyframes maou-throne-rays {
+  0% {
+    transform: translate3d(-6%, -2%, 0) skewX(-4deg);
+    opacity: 0.34;
+  }
+  50% {
+    transform: translate3d(5%, 1%, 0) skewX(2deg);
+    opacity: 0.62;
+  }
+  100% {
+    transform: translate3d(-2%, 2%, 0) skewX(-2deg);
+    opacity: 0.42;
+  }
+}
+
+@keyframes maou-torch-flicker {
+  0% {
+    opacity: 0.56;
+    transform: scale(0.98);
+  }
+  24% {
+    opacity: 0.94;
+    transform: scale(1.03);
+  }
+  48% {
+    opacity: 0.68;
+    transform: scale(0.99);
+  }
+  74% {
+    opacity: 1;
+    transform: scale(1.04);
+  }
+  100% {
+    opacity: 0.62;
+    transform: scale(0.98);
+  }
+}
+
+@keyframes maou-mist-drift {
+  0% {
+    transform: translate3d(-4.5%, 0, 0);
+    opacity: 0.55;
+  }
+  50% {
+    transform: translate3d(4.5%, -3%, 0);
+    opacity: 0.92;
+  }
+  100% {
+    transform: translate3d(-2%, 1%, 0);
+    opacity: 0.65;
+  }
+}
+
+.era-modern-shell[data-motion-level='full']
+  .passage-box
+  .maou-banner-layer.is-visible {
+  will-change: transform, filter;
+  animation: maou-throne-drift 20s ease-in-out infinite alternate;
+}
+
+.era-modern-shell[data-motion-level='reduced']
+  .passage-box
+  .maou-banner-layer.is-visible {
+  animation: maou-throne-drift-reduced 18s ease-in-out infinite alternate;
+}
+
+.era-modern-shell[data-motion-level='full']
+  .passage-box
+  .passage-banner-light {
+  animation: maou-throne-rays 13s ease-in-out infinite alternate;
+}
+
+.era-modern-shell[data-motion-level='full']
+  .passage-box
+  .passage-banner-glow {
+  animation: maou-torch-flicker 5.2s ease-in-out infinite;
+}
+
+.era-modern-shell[data-motion-level='full']
+  .passage-box
+  .passage-banner-mist {
+  animation: maou-mist-drift 16s ease-in-out infinite alternate;
+}
+
+.era-modern-shell[data-motion-level='reduced'] .passage-box .passage-banner-light,
+.era-modern-shell[data-motion-level='reduced'] .passage-box .passage-banner-mist {
+  opacity: 0.25;
+}
+
+.era-modern-shell[data-motion-level='off'] .passage-box .passage-banner-light,
+.era-modern-shell[data-motion-level='off'] .passage-box .passage-banner-glow,
+.era-modern-shell[data-motion-level='off'] .passage-box .passage-banner-mist {
+  opacity: 0.18;
+}
+
+
+/* Layer 2: PALAM surge glow, floating +delta, status tag pulse & Juel orb bounce/ripple */
+@keyframes maou-float-delta {
+  0% {
+    opacity: 0;
+    transform: translateY(3px) scale(0.92);
+  }
+  20% {
+    opacity: 1;
+    transform: translateY(-2px) scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(-15px) scale(0.96);
+  }
+}
+
+@keyframes maou-bar-glow {
+  0% {
+    box-shadow: 0 0 0 0 var(--maou-surge-color, rgba(241, 211, 153, 0.72));
+  }
+  45% {
+    box-shadow: 0 0 10px 1px var(--maou-surge-color, rgba(241, 211, 153, 0.72));
+  }
+  100% {
+    box-shadow: 0 0 0 0 transparent;
+  }
+}
+
+@keyframes maou-tag-pulse {
+  0% {
+    transform: scale(0.94);
+    box-shadow: 0 0 0 0 rgba(241, 211, 153, 0.65);
+  }
+  50% {
+    transform: scale(1.05);
+    box-shadow: 0 0 10px 1px rgba(241, 211, 153, 0.45);
+  }
+  100% {
+    transform: scale(1);
+    box-shadow: 0 0 0 0 transparent;
+  }
+}
+
+@keyframes maou-orb-bounce {
+  0% {
+    transform: scale(1);
+  }
+  38% {
+    transform: scale(1.22);
+  }
+  72% {
+    transform: scale(0.96);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+@keyframes maou-orb-ripple {
+  0% {
+    opacity: 0.82;
+    transform: scale(0.65);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1.95);
+  }
+}
+
+@keyframes maou-card-upgrade {
+  0% {
+    box-shadow: 0 0 0 0 rgba(124, 252, 0, 0.7);
+  }
+  45% {
+    box-shadow: 0 0 14px 2px rgba(241, 211, 153, 0.6);
+  }
+  100% {
+    box-shadow: 0 0 0 0 transparent;
+  }
+}
+
+
+/* Layer 3: Battle hit micro-shake, crimson vignette flash & Boss/Ending gold hairline ribbon */
+@keyframes maou-hud-shake {
+  0% {
+    transform: translate3d(0, 0, 0);
+  }
+  20% {
+    transform: translate3d(-3px, 1px, 0);
+  }
+  45% {
+    transform: translate3d(3px, -1px, 0);
+  }
+  70% {
+    transform: translate3d(-2px, 1px, 0);
+  }
+  100% {
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes maou-crimson-vignette {
+  0% {
+    opacity: 0;
+  }
+  25% {
+    opacity: 0.9;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
+@keyframes maou-gold-ribbon {
+  0% {
+    opacity: 0;
+    transform: scaleX(0);
+  }
+  28% {
+    opacity: 1;
+    transform: scaleX(1);
+  }
+  100% {
+    opacity: 0;
+    transform: scaleX(1);
+  }
+}
+
+.era-modern-shell[data-motion-level='reduced'] .battle-hud-banner.is-shaking {
+  animation: none !important;
+}
+
+/* Layer 1: Off mode kills all transitions/animations cleanly */
+.era-modern-shell[data-motion-level='off'] *,
+.era-modern-shell[data-motion-level='off'] *::before,
+.era-modern-shell[data-motion-level='off'] *::after {
+  animation-duration: 0ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0ms !important;
+}

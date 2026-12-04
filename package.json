@@ -1,0 +1,91 @@
+{
+  "author": "UmaERA <erauma@tutanota.com>",
+  "contributors": [
+    "Lizabove (Maou Redux fork)"
+  ],
+  "dependencies": {
+    "@element-plus/icons-vue": "^2.3.2",
+    "chart.js": "^4.5.1",
+    "chartjs-plugin-annotation": "^3.1.0",
+    "element-plus": "^2.14.5",
+    "log4js": "^6.9.1",
+    "vue": "^3.5.42",
+    "vue-chartjs": "^5.3.4"
+  },
+  "description": "基于 Electron 的 ERA 游戏引擎，支持使用 Javascript 进行 ERA 游戏开发，使用 element-plus 提供基本页面元素和排版功能",
+  "devDependencies": {
+    "@babel/core": "^7.29.7",
+    "@babel/eslint-parser": "^7.29.7",
+    "@babel/plugin-proposal-logical-assignment-operators": "^7.20.7",
+    "@babel/plugin-transform-nullish-coalescing-operator": "^7.29.7",
+    "@babel/plugin-transform-optional-chaining": "^7.29.7",
+    "@babel/preset-env": "^7.29.7",
+    "@vitejs/plugin-vue": "^5.2.4",
+    "@vue/cli-plugin-babel": "~5.0.9",
+    "@vue/cli-plugin-eslint": "~5.0.9",
+    "@vue/cli-plugin-router": "~5.0.9",
+    "@vue/cli-service": "~5.0.9",
+    "@vue/test-utils": "^2.5.1",
+    "babel-loader": "^8.4.1",
+    "baseline-browser-mapping": "^2.11.24",
+    "compressing": "^1.10.6",
+    "core-js": "^3.50.0",
+    "electron": "^34.5.8",
+    "electron-builder": "^24.13.3",
+    "electron-devtools-installer": "^3.2.1",
+    "electron-store": "^8.2.0",
+    "eslint": "^8.57.1",
+    "eslint-config-prettier": "^9.1.2",
+    "eslint-plugin-prettier": "^5.5.6",
+    "eslint-plugin-require-sort": "^1.3.0",
+    "eslint-plugin-sort-requires-by-path": "^1.0.2",
+    "eslint-plugin-vue": "^9.33.0",
+    "husky": "^9.1.7",
+    "image-size": "~1.0.2",
+    "jsdom": "^25.0.1",
+    "lint-staged": "^15.5.2",
+    "prettier": "^3.9.7",
+    "sass": "^1.104.1",
+    "sass-loader": "^14.2.1",
+    "semver": "^7.8.5",
+    "vite": "^5.4.21",
+    "vitest": "^2.1.9",
+    "vue-cli-plugin-electron-builder": "^2.1.1",
+    "yamljs": "^0.3.0"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "license": "GPL-2.0-only",
+  "lint-staged": {
+    "src/**/*.{js,vue}": [
+      "eslint --fix"
+    ]
+  },
+  "main": "background.js",
+  "name": "era-electron-maou-fork",
+  "overrides": {
+    "vue-cli-plugin-electron-builder": {
+      "electron-builder": "^24.13.3"
+    }
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/Lizabove/era-electron-maou-fork"
+  },
+  "scripts": {
+    "build:asar": "node scripts/pack-asar.cjs",
+    "electron:build": "vue-cli-service electron:build",
+    "electron:serve": "vue-cli-service electron:serve",
+    "lint": "lint-staged",
+    "local:build": "vue-cli-service electron:build --dir",
+    "postinstall": "electron-builder install-app-deps",
+    "postuninstall": "electron-builder install-app-deps",
+    "prepare": "husky",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "win:build": "vue-cli-service electron:build --win",
+    "win:pack": "vue-cli-service electron:build --dir --win --x64"
+  },
+  "version": "5.0.0"
+}

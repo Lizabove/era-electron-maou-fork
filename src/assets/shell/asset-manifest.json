@@ -1,0 +1,1010 @@
+{
+  "version": "1.0.4-emoji-zero-and-37icons-all-in-one",
+  "assetRoot": "engine-fork/src/assets/shell",
+  "banners": {
+    "throne_am": "banners/banner-throne_am.webp",
+    "throne_pm": "banners/banner-throne_pm.webp",
+    "throne_fullmoon": "banners/banner-throne_fullmoon.webp",
+    "battle_bloodmoon": "banners/banner-battle_bloodmoon.webp",
+    "realm_human": "banners/banner-realm_human.webp",
+    "realm_elf": "banners/banner-realm_elf.webp",
+    "realm_dragon": "banners/banner-realm_dragon.webp",
+    "realm_heaven": "banners/banner-realm_heaven.webp",
+    "realm_palace": "banners/banner-realm_palace.webp",
+    "exp_1": "banners/banner-exp_1.webp",
+    "exp_2": "banners/banner-exp_2.webp",
+    "exp_3": "banners/banner-exp_3.webp",
+    "exp_4": "banners/banner-exp_4.webp",
+    "exp_5": "banners/banner-exp_5.webp",
+    "exp_6": "banners/banner-exp_6.webp",
+    "exp_7": "banners/banner-exp_7.webp",
+    "exp_8": "banners/banner-exp_8.webp",
+    "exp_9": "banners/banner-exp_9.webp",
+    "exp_10": "banners/banner-exp_10.webp"
+  },
+  "hubIcons": {
+    "100": "icons/hub/hub-100.webp",
+    "101": "icons/hub/hub-101.webp",
+    "102": "icons/hub/hub-102.webp",
+    "103": "icons/hub/hub-103.webp",
+    "104": "icons/hub/hub-104.webp",
+    "105": "icons/hub/hub-105.webp",
+    "106": "icons/hub/hub-106.webp",
+    "107": "icons/hub/hub-107.webp",
+    "108": "icons/hub/hub-108.webp",
+    "109": "icons/hub/hub-109.webp",
+    "110": "icons/hub/hub-110.webp",
+    "111": "icons/hub/hub-111.webp",
+    "113": "icons/hub/hub-113.webp",
+    "114": "icons/hub/hub-114.webp",
+    "115": "icons/hub/hub-115.webp",
+    "120": "icons/hub/hub-120.webp",
+    "199": "icons/hub/hub-199.webp",
+    "500": "icons/hub/hub-500.webp",
+    "996": "icons/hub/hub-996.webp",
+    "997": "icons/hub/hub-997.webp"
+  },
+  "trainTabIcons": {
+    "all": "icons/train/train-all.webp",
+    "caress": "icons/train/train-caress.webp",
+    "tool": "icons/train/train-tool.webp",
+    "v_sex": "icons/train/train-v_sex.webp",
+    "a_sex": "icons/train/train-a_sex.webp",
+    "sm": "icons/train/train-sm.webp",
+    "aux": "icons/train/train-aux.webp"
+  },
+  "juelIcons": {
+    "0": "icons/juel/juel-0.webp",
+    "1": "icons/juel/juel-1.webp",
+    "2": "icons/juel/juel-2.webp",
+    "4": "icons/juel/juel-4.webp",
+    "5": "icons/juel/juel-5.webp",
+    "6": "icons/juel/juel-6.webp",
+    "7": "icons/juel/juel-7.webp",
+    "8": "icons/juel/juel-8.webp",
+    "9": "icons/juel/juel-9.webp",
+    "10": "icons/juel/juel-10.webp",
+    "14": "icons/juel/juel-14.webp",
+    "100": "icons/juel/juel-100.webp"
+  },
+  "battleIcons": {
+    "strike": "icons/battle/battle-strike.webp",
+    "shield": "icons/battle/battle-shield.webp",
+    "class-shield": "icons/battle/class-shield.webp",
+    "class-blade": "icons/battle/class-blade.webp",
+    "class-arcane": "icons/battle/class-arcane.webp",
+    "class-holy": "icons/battle/class-holy.webp",
+    "class-agile": "icons/battle/class-agile.webp",
+    "class-ranged": "icons/battle/class-ranged.webp",
+    "race-slime": "icons/battle/race-slime.webp",
+    "race-horde": "icons/battle/race-horde.webp",
+    "race-vine": "icons/battle/race-vine.webp",
+    "race-trickster": "icons/battle/race-trickster.webp",
+    "race-colossus": "icons/battle/race-colossus.webp",
+    "race-demon": "icons/battle/race-demon.webp",
+    "race-undead": "icons/battle/race-undead.webp",
+    "stance-0": "icons/battle/stance-0.webp",
+    "stance-1": "icons/battle/stance-1.webp",
+    "stance-2": "icons/battle/stance-2.webp",
+    "stance-3": "icons/battle/stance-3.webp",
+    "event-counter": "icons/battle/event-counter.webp",
+    "event-fumble": "icons/battle/event-fumble.webp",
+    "event-break": "icons/battle/event-break.webp",
+    "event-throne": "icons/battle/event-throne.webp"
+  },
+  "stats": {
+    "totalWebpCount": 178,
+    "totalBytes": 2975542,
+    "totalKB": 2905.8,
+    "hubCount": 20,
+    "trainTabCount": 7,
+    "juelCount": 12,
+    "battleCount": 23,
+    "bannerCount": 19,
+    "batch46NewCount": 61,
+    "batch46NewKB": 763.7,
+    "v104EmojiZeroNewIconsCount": 37,
+    "v104EmojiZeroNewIconsKB": 175.2,
+    "v1011BattleFlavorIconsCount": 21,
+    "v1011BattleFlavorIconsKB": 227.4
+  },
+  "files": {
+    "banners/banner-battle_bloodmoon.webp": {
+      "bytes": 73690,
+      "sha256": "4c514d17422377de"
+    },
+    "banners/banner-exp_1.webp": {
+      "bytes": 94438,
+      "sha256": "0f858233fc26671b"
+    },
+    "banners/banner-exp_10.webp": {
+      "bytes": 139922,
+      "sha256": "bd0cd221431afb0c"
+    },
+    "banners/banner-exp_2.webp": {
+      "bytes": 113272,
+      "sha256": "21ef9485f4dc2a3b"
+    },
+    "banners/banner-exp_3.webp": {
+      "bytes": 120170,
+      "sha256": "85e55a114fb00625"
+    },
+    "banners/banner-exp_4.webp": {
+      "bytes": 150818,
+      "sha256": "53ede716bd35e606"
+    },
+    "banners/banner-exp_5.webp": {
+      "bytes": 122744,
+      "sha256": "a8b18c4022997017"
+    },
+    "banners/banner-exp_6.webp": {
+      "bytes": 138340,
+      "sha256": "bfbcc20444ff3619"
+    },
+    "banners/banner-exp_7.webp": {
+      "bytes": 53534,
+      "sha256": "e67011cfc7a21188"
+    },
+    "banners/banner-exp_8.webp": {
+      "bytes": 108344,
+      "sha256": "3b1171a18d11d62d"
+    },
+    "banners/banner-exp_9.webp": {
+      "bytes": 113500,
+      "sha256": "774448bccb675f20"
+    },
+    "banners/banner-realm_dragon.webp": {
+      "bytes": 77314,
+      "sha256": "89d9b072a5cc23e7"
+    },
+    "banners/banner-realm_elf.webp": {
+      "bytes": 133512,
+      "sha256": "2dacc24083eafdca"
+    },
+    "banners/banner-realm_heaven.webp": {
+      "bytes": 79272,
+      "sha256": "c33c3adf54e9a606"
+    },
+    "banners/banner-realm_human.webp": {
+      "bytes": 85908,
+      "sha256": "0137358e0cb363b1"
+    },
+    "banners/banner-realm_palace.webp": {
+      "bytes": 139312,
+      "sha256": "7fa37d0059e58280"
+    },
+    "banners/banner-throne_am.webp": {
+      "bytes": 83086,
+      "sha256": "6a7a5302d948e90a"
+    },
+    "banners/banner-throne_fullmoon.webp": {
+      "bytes": 83014,
+      "sha256": "50b1e8f666ce109b"
+    },
+    "banners/banner-throne_pm.webp": {
+      "bytes": 114868,
+      "sha256": "e53c7aeafb03ba45"
+    },
+    "icons/array/arr-1.webp": {
+      "bytes": 8062,
+      "sha256": "e56498ff7d8b016e"
+    },
+    "icons/array/arr-2.webp": {
+      "bytes": 7604,
+      "sha256": "90f271737adb4196"
+    },
+    "icons/array/arr-3.webp": {
+      "bytes": 7354,
+      "sha256": "b218e6a50788f7e6"
+    },
+    "icons/array/arr-4.webp": {
+      "bytes": 7208,
+      "sha256": "738b91fe1c8898b6"
+    },
+    "icons/array/arr-5.webp": {
+      "bytes": 7648,
+      "sha256": "1906d80c327a3de7"
+    },
+    "icons/array/arr-6.webp": {
+      "bytes": 5584,
+      "sha256": "daf2a53bb8c00512"
+    },
+    "icons/badge/badge-act.webp": {
+      "bytes": 5672,
+      "sha256": "fabc21dbba655634"
+    },
+    "icons/badge/badge-alert.webp": {
+      "bytes": 4620,
+      "sha256": "d0baf477e74f5f57"
+    },
+    "icons/badge/badge-fullmoon.webp": {
+      "bytes": 3854,
+      "sha256": "c25066efc1dba5c7"
+    },
+    "icons/badge/badge-hit.webp": {
+      "bytes": 5064,
+      "sha256": "90e4a7103567386e"
+    },
+    "icons/badge/badge-overload.webp": {
+      "bytes": 6330,
+      "sha256": "1ae2011a3c69044a"
+    },
+    "icons/badge/badge-weakpoint.webp": {
+      "bytes": 5916,
+      "sha256": "30ffa0fc801aec9b"
+    },
+    "icons/battle/battle-shield.webp": {
+      "bytes": 7330,
+      "sha256": "6e27416c0af59fe1"
+    },
+    "icons/battle/battle-strike.webp": {
+      "bytes": 8994,
+      "sha256": "2e7aacd246947878"
+    },
+    "icons/expedition/exp-school-berserk.webp": {
+      "bytes": 7560,
+      "sha256": "0f14f1c862927a3b"
+    },
+    "icons/expedition/exp-school-fortress.webp": {
+      "bytes": 4608,
+      "sha256": "a163cdfcf8ea5fa5"
+    },
+    "icons/expedition/exp-school-overlord.webp": {
+      "bytes": 6130,
+      "sha256": "3e6071003a08ccc3"
+    },
+    "icons/expedition/exp-school-succubus.webp": {
+      "bytes": 7252,
+      "sha256": "bf988a78c85188e9"
+    },
+    "icons/facility/fac-500.webp": {
+      "bytes": 3962,
+      "sha256": "980602127223c375"
+    },
+    "icons/facility/fac-501.webp": {
+      "bytes": 4098,
+      "sha256": "5d197897c566b417"
+    },
+    "icons/facility/fac-502.webp": {
+      "bytes": 6540,
+      "sha256": "f75229019cc6a81e"
+    },
+    "icons/facility/fac-503.webp": {
+      "bytes": 5916,
+      "sha256": "1497a6c4cdfcd7ca"
+    },
+    "icons/facility/fac-504.webp": {
+      "bytes": 4108,
+      "sha256": "ccdbcab9b5f72ba2"
+    },
+    "icons/facility/fac-505.webp": {
+      "bytes": 8416,
+      "sha256": "bbde7df2289bd0e3"
+    },
+    "icons/facility/fac-506.webp": {
+      "bytes": 2972,
+      "sha256": "c35d82bcf1f7764e"
+    },
+    "icons/facility/fac-507.webp": {
+      "bytes": 2784,
+      "sha256": "677e0aadf2608f08"
+    },
+    "icons/facility/fac-508.webp": {
+      "bytes": 5748,
+      "sha256": "f849831a85a408db"
+    },
+    "icons/facility/fac-509.webp": {
+      "bytes": 4752,
+      "sha256": "c2d3808255e6a920"
+    },
+    "icons/facility/fac-510.webp": {
+      "bytes": 3268,
+      "sha256": "fad03036c35c9ec0"
+    },
+    "icons/facility/fac-511.webp": {
+      "bytes": 3734,
+      "sha256": "b9077d63416d0789"
+    },
+    "icons/hub/hub-100.webp": {
+      "bytes": 5220,
+      "sha256": "f6cded016912c6d2"
+    },
+    "icons/hub/hub-101.webp": {
+      "bytes": 4864,
+      "sha256": "bdd1030beac969f1"
+    },
+    "icons/hub/hub-102.webp": {
+      "bytes": 3934,
+      "sha256": "e1ab3a53bdc66b05"
+    },
+    "icons/hub/hub-103.webp": {
+      "bytes": 4278,
+      "sha256": "6bc293ce5ae32345"
+    },
+    "icons/hub/hub-104.webp": {
+      "bytes": 3420,
+      "sha256": "918047b0fdd4a810"
+    },
+    "icons/hub/hub-105.webp": {
+      "bytes": 3170,
+      "sha256": "b61152fbe0e41b50"
+    },
+    "icons/hub/hub-106.webp": {
+      "bytes": 4352,
+      "sha256": "6e69d170b97e7d13"
+    },
+    "icons/hub/hub-107.webp": {
+      "bytes": 6108,
+      "sha256": "60c6ddc0cd3afdc9"
+    },
+    "icons/hub/hub-108.webp": {
+      "bytes": 3746,
+      "sha256": "ebc0911aae19176b"
+    },
+    "icons/hub/hub-109.webp": {
+      "bytes": 5652,
+      "sha256": "c43708833bab3e06"
+    },
+    "icons/hub/hub-110.webp": {
+      "bytes": 5452,
+      "sha256": "7042bb5fa9209da4"
+    },
+    "icons/hub/hub-111.webp": {
+      "bytes": 5818,
+      "sha256": "38d02cf4668c5d4a"
+    },
+    "icons/hub/hub-113.webp": {
+      "bytes": 6140,
+      "sha256": "93b145d7508bccfc"
+    },
+    "icons/hub/hub-114.webp": {
+      "bytes": 3722,
+      "sha256": "3b1d3cbe0177ff86"
+    },
+    "icons/hub/hub-115.webp": {
+      "bytes": 3772,
+      "sha256": "708add2bafa4fc66"
+    },
+    "icons/hub/hub-120.webp": {
+      "bytes": 6720,
+      "sha256": "2fe518f08ef919fb"
+    },
+    "icons/hub/hub-199.webp": {
+      "bytes": 4868,
+      "sha256": "aeb4c8bc619cfc66"
+    },
+    "icons/hub/hub-500.webp": {
+      "bytes": 6318,
+      "sha256": "e1ba599b7b3a9d21"
+    },
+    "icons/hub/hub-996.webp": {
+      "bytes": 6008,
+      "sha256": "33927398375c5b42"
+    },
+    "icons/hub/hub-997.webp": {
+      "bytes": 4082,
+      "sha256": "752abfbca382410e"
+    },
+    "icons/juel/juel-0.webp": {
+      "bytes": 6872,
+      "sha256": "50103fbc9b304b3d"
+    },
+    "icons/juel/juel-1.webp": {
+      "bytes": 7026,
+      "sha256": "b864e42aafc4beae"
+    },
+    "icons/juel/juel-10.webp": {
+      "bytes": 7610,
+      "sha256": "69a741104c404140"
+    },
+    "icons/juel/juel-100.webp": {
+      "bytes": 4278,
+      "sha256": "62a0b7faf6c19164"
+    },
+    "icons/juel/juel-14.webp": {
+      "bytes": 4028,
+      "sha256": "5757d52b9bf4d4c9"
+    },
+    "icons/juel/juel-2.webp": {
+      "bytes": 7248,
+      "sha256": "5e64a40ebce6ce9c"
+    },
+    "icons/juel/juel-4.webp": {
+      "bytes": 7962,
+      "sha256": "f1f9ff91fc0541d0"
+    },
+    "icons/juel/juel-5.webp": {
+      "bytes": 4740,
+      "sha256": "5b74392d88e43762"
+    },
+    "icons/juel/juel-6.webp": {
+      "bytes": 5126,
+      "sha256": "f9e6df258248e0c2"
+    },
+    "icons/juel/juel-7.webp": {
+      "bytes": 7992,
+      "sha256": "877c2009f6eda455"
+    },
+    "icons/juel/juel-8.webp": {
+      "bytes": 4254,
+      "sha256": "d4eed949013c6713"
+    },
+    "icons/juel/juel-9.webp": {
+      "bytes": 4732,
+      "sha256": "23fb72aab7609a6c"
+    },
+    "icons/material/mat-0.webp": {
+      "bytes": 4898,
+      "sha256": "66d2426c488f13e7"
+    },
+    "icons/material/mat-1.webp": {
+      "bytes": 4374,
+      "sha256": "f60e32d131ba455f"
+    },
+    "icons/material/mat-2.webp": {
+      "bytes": 4856,
+      "sha256": "756335eeadadde83"
+    },
+    "icons/material/mat-3.webp": {
+      "bytes": 5390,
+      "sha256": "1569ff72fdc6dc55"
+    },
+    "icons/material/mat-4.webp": {
+      "bytes": 4282,
+      "sha256": "0a66b76c457a25db"
+    },
+    "icons/material/mat-5.webp": {
+      "bytes": 4566,
+      "sha256": "90196e1e478d5e99"
+    },
+    "icons/rarity/rarity-common.webp": {
+      "bytes": 5156,
+      "sha256": "ea343f0a29df0c47"
+    },
+    "icons/rarity/rarity-epic.webp": {
+      "bytes": 6348,
+      "sha256": "d88e884321310f7c"
+    },
+    "icons/rarity/rarity-legendary.webp": {
+      "bytes": 6818,
+      "sha256": "5dce7b3abb4e2859"
+    },
+    "icons/rarity/rarity-rare.webp": {
+      "bytes": 5006,
+      "sha256": "75fe452146a909bb"
+    },
+    "icons/rarity/rarity-unique.webp": {
+      "bytes": 4772,
+      "sha256": "5a76c36045b188cc"
+    },
+    "icons/role/role-hero.webp": {
+      "bytes": 2850,
+      "sha256": "9b59dcddb641e76c"
+    },
+    "icons/role/role-monster.webp": {
+      "bytes": 5122,
+      "sha256": "d7c19d2be15452ec"
+    },
+    "icons/role/role-unique.webp": {
+      "bytes": 4910,
+      "sha256": "f15d79386d176d7e"
+    },
+    "icons/save/save-auto.webp": {
+      "bytes": 5544,
+      "sha256": "5386cc915c1af49d"
+    },
+    "icons/save/save-empty.webp": {
+      "bytes": 2506,
+      "sha256": "b123cc19fdcce2e0"
+    },
+    "icons/save/save-filled.webp": {
+      "bytes": 3704,
+      "sha256": "bf8fdcb6e1dda4e1"
+    },
+    "icons/shop/shop-merit.webp": {
+      "bytes": 3434,
+      "sha256": "5ff201a922a39312"
+    },
+    "icons/shop/shop-normal.webp": {
+      "bytes": 4294,
+      "sha256": "13a30e64c61a6c47"
+    },
+    "icons/shop/shop-owned.webp": {
+      "bytes": 4944,
+      "sha256": "789f920d1a6d0213"
+    },
+    "icons/shop/shop-tome.webp": {
+      "bytes": 6452,
+      "sha256": "d72a4889bd42eba5"
+    },
+    "icons/shop/shop-trap.webp": {
+      "bytes": 4420,
+      "sha256": "18d75b362fc4310a"
+    },
+    "icons/train/train-a_sex.webp": {
+      "bytes": 7098,
+      "sha256": "899398790c98fe7f"
+    },
+    "icons/train/train-all.webp": {
+      "bytes": 6526,
+      "sha256": "f9e7fd948463535c"
+    },
+    "icons/train/train-aux.webp": {
+      "bytes": 7138,
+      "sha256": "ad9cc1e88733f229"
+    },
+    "icons/train/train-caress.webp": {
+      "bytes": 7476,
+      "sha256": "7c49312644991f10"
+    },
+    "icons/train/train-sm.webp": {
+      "bytes": 7632,
+      "sha256": "a74e85e988e65931"
+    },
+    "icons/train/train-tool.webp": {
+      "bytes": 6120,
+      "sha256": "6a682247637d2e1e"
+    },
+    "icons/train/train-v_sex.webp": {
+      "bytes": 6846,
+      "sha256": "8e2eac4a4e8e7304"
+    },
+    "icons/treasury/treasury-armory.webp": {
+      "bytes": 4454,
+      "sha256": "bc07f98651980d98"
+    },
+    "icons/treasury/treasury-essence.webp": {
+      "bytes": 4726,
+      "sha256": "9bcfaef8e151eeb6"
+    },
+    "icons/treasury/treasury-intel.webp": {
+      "bytes": 3720,
+      "sha256": "70ab26fe1496876c"
+    },
+    "icons/treasury/treasury-seed.webp": {
+      "bytes": 5330,
+      "sha256": "172968950e355ab0"
+    },
+    "icons/wardrobe/ward-accessory.webp": {
+      "bytes": 3522,
+      "sha256": "a7efe6971f1ac671"
+    },
+    "icons/wardrobe/ward-armor.webp": {
+      "bytes": 6110,
+      "sha256": "ccf16be7462bf286"
+    },
+    "icons/wardrobe/ward-dressed.webp": {
+      "bytes": 3370,
+      "sha256": "fa7570b5d840ef92"
+    },
+    "icons/wardrobe/ward-lingerie.webp": {
+      "bytes": 3848,
+      "sha256": "5726912fe4405293"
+    },
+    "icons/wardrobe/ward-nude.webp": {
+      "bytes": 3132,
+      "sha256": "ff746874644f9903"
+    },
+    "icons/wardrobe/ward-weapon.webp": {
+      "bytes": 3910,
+      "sha256": "dcbbfd7c733f6535"
+    },
+    "icons/consumable/cons-400.webp": {
+      "bytes": 5622,
+      "width": 128,
+      "height": 128
+    },
+    "icons/consumable/cons-401.webp": {
+      "bytes": 3456,
+      "width": 128,
+      "height": 128
+    },
+    "icons/consumable/cons-402.webp": {
+      "bytes": 3614,
+      "width": 128,
+      "height": 128
+    },
+    "icons/consumable/cons-403.webp": {
+      "bytes": 3346,
+      "width": 128,
+      "height": 128
+    },
+    "icons/consumable/cons-404.webp": {
+      "bytes": 4660,
+      "width": 128,
+      "height": 128
+    },
+    "icons/consumable/cons-405.webp": {
+      "bytes": 3768,
+      "width": 128,
+      "height": 128
+    },
+    "icons/consumable/cons-406.webp": {
+      "bytes": 5286,
+      "width": 128,
+      "height": 128
+    },
+    "icons/consumable/cons-407.webp": {
+      "bytes": 4670,
+      "width": 128,
+      "height": 128
+    },
+    "icons/consumable/cons-408.webp": {
+      "bytes": 3542,
+      "width": 128,
+      "height": 128
+    },
+    "icons/consumable/cons-409.webp": {
+      "bytes": 4998,
+      "width": 128,
+      "height": 128
+    },
+    "icons/consumable/cons-410.webp": {
+      "bytes": 2686,
+      "width": 128,
+      "height": 128
+    },
+    "icons/consumable/cons-411.webp": {
+      "bytes": 4536,
+      "width": 128,
+      "height": 128
+    },
+    "icons/consumable/cons-412.webp": {
+      "bytes": 4612,
+      "width": 128,
+      "height": 128
+    },
+    "icons/consumable/cons-413.webp": {
+      "bytes": 6596,
+      "width": 128,
+      "height": 128
+    },
+    "icons/consumable/cons-414.webp": {
+      "bytes": 4492,
+      "width": 128,
+      "height": 128
+    },
+    "icons/consumable/cons-415.webp": {
+      "bytes": 4408,
+      "width": 128,
+      "height": 128
+    },
+    "icons/consumable/cons-416.webp": {
+      "bytes": 4584,
+      "width": 128,
+      "height": 128
+    },
+    "icons/consumable/cons-417.webp": {
+      "bytes": 6034,
+      "width": 128,
+      "height": 128
+    },
+    "icons/consumable/cons-418.webp": {
+      "bytes": 5724,
+      "width": 128,
+      "height": 128
+    },
+    "icons/consumable/cons-419.webp": {
+      "bytes": 5228,
+      "width": 128,
+      "height": 128
+    },
+    "icons/consumable/cons-420.webp": {
+      "bytes": 6252,
+      "width": 128,
+      "height": 128
+    },
+    "icons/consumable/cons-421.webp": {
+      "bytes": 4584,
+      "width": 128,
+      "height": 128
+    },
+    "icons/consumable/cons-422.webp": {
+      "bytes": 3758,
+      "width": 128,
+      "height": 128
+    },
+    "icons/consumable/cons-423.webp": {
+      "bytes": 4566,
+      "width": 128,
+      "height": 128
+    },
+    "icons/garden/garden-1.webp": {
+      "bytes": 6356,
+      "width": 128,
+      "height": 128
+    },
+    "icons/garden/garden-2.webp": {
+      "bytes": 5250,
+      "width": 128,
+      "height": 128
+    },
+    "icons/garden/garden-3.webp": {
+      "bytes": 6534,
+      "width": 128,
+      "height": 128
+    },
+    "icons/garden/garden-4.webp": {
+      "bytes": 5788,
+      "width": 128,
+      "height": 128
+    },
+    "icons/strategy/strat-ascend.webp": {
+      "bytes": 5594,
+      "width": 128,
+      "height": 128
+    },
+    "icons/strategy/strat-salvo.webp": {
+      "bytes": 7112,
+      "width": 128,
+      "height": 128
+    },
+    "icons/train_item/titem-29.webp": {
+      "bytes": 2794,
+      "width": 128,
+      "height": 128
+    },
+    "icons/train_item/titem-30.webp": {
+      "bytes": 3226,
+      "width": 128,
+      "height": 128
+    },
+    "icons/train_item/titem-31.webp": {
+      "bytes": 5296,
+      "width": 128,
+      "height": 128
+    },
+    "icons/train_item/titem-33.webp": {
+      "bytes": 6484,
+      "width": 128,
+      "height": 128
+    },
+    "icons/train_item/titem-40.webp": {
+      "bytes": 4396,
+      "width": 128,
+      "height": 128
+    },
+    "icons/train_item/titem-41.webp": {
+      "bytes": 2702,
+      "width": 128,
+      "height": 128
+    },
+    "icons/train_item/titem-45.webp": {
+      "bytes": 6882,
+      "width": 128,
+      "height": 128
+    },
+    "icons/battle/class-shield.webp": {
+      "width": 128,
+      "height": 128,
+      "bytes": 9994
+    },
+    "icons/battle/class-blade.webp": {
+      "width": 128,
+      "height": 128,
+      "bytes": 3668
+    },
+    "icons/battle/class-arcane.webp": {
+      "width": 128,
+      "height": 128,
+      "bytes": 13582
+    },
+    "icons/battle/class-holy.webp": {
+      "width": 128,
+      "height": 128,
+      "bytes": 10420
+    },
+    "icons/battle/class-agile.webp": {
+      "width": 128,
+      "height": 128,
+      "bytes": 8888
+    },
+    "icons/battle/class-ranged.webp": {
+      "width": 128,
+      "height": 128,
+      "bytes": 5788
+    },
+    "icons/battle/race-slime.webp": {
+      "width": 128,
+      "height": 128,
+      "bytes": 10776
+    },
+    "icons/battle/race-horde.webp": {
+      "width": 128,
+      "height": 128,
+      "bytes": 13406
+    },
+    "icons/battle/race-vine.webp": {
+      "width": 128,
+      "height": 128,
+      "bytes": 12946
+    },
+    "icons/battle/race-trickster.webp": {
+      "width": 128,
+      "height": 128,
+      "bytes": 12454
+    },
+    "icons/battle/race-colossus.webp": {
+      "width": 128,
+      "height": 128,
+      "bytes": 11880
+    },
+    "icons/battle/race-demon.webp": {
+      "width": 128,
+      "height": 128,
+      "bytes": 11974
+    },
+    "icons/battle/race-undead.webp": {
+      "width": 128,
+      "height": 128,
+      "bytes": 12430
+    },
+    "icons/battle/stance-0.webp": {
+      "width": 128,
+      "height": 128,
+      "bytes": 10704
+    },
+    "icons/battle/stance-1.webp": {
+      "width": 128,
+      "height": 128,
+      "bytes": 11386
+    },
+    "icons/battle/stance-2.webp": {
+      "width": 128,
+      "height": 128,
+      "bytes": 12290
+    },
+    "icons/battle/stance-3.webp": {
+      "width": 128,
+      "height": 128,
+      "bytes": 13170
+    },
+    "icons/battle/event-counter.webp": {
+      "width": 128,
+      "height": 128,
+      "bytes": 11112
+    },
+    "icons/battle/event-fumble.webp": {
+      "width": 128,
+      "height": 128,
+      "bytes": 13374
+    },
+    "icons/battle/event-break.webp": {
+      "width": 128,
+      "height": 128,
+      "bytes": 13172
+    },
+    "icons/battle/event-throne.webp": {
+      "width": 128,
+      "height": 128,
+      "bytes": 9430
+    }
+  },
+  "rarityIcons": {
+    "unique": "icons/rarity/rarity-unique.webp",
+    "legendary": "icons/rarity/rarity-legendary.webp",
+    "epic": "icons/rarity/rarity-epic.webp",
+    "rare": "icons/rarity/rarity-rare.webp",
+    "common": "icons/rarity/rarity-common.webp"
+  },
+  "roleIcons": {
+    "unique": "icons/role/role-unique.webp",
+    "monster": "icons/role/role-monster.webp",
+    "hero": "icons/role/role-hero.webp"
+  },
+  "treasuryIcons": {
+    "essence": "icons/treasury/treasury-essence.webp",
+    "intel": "icons/treasury/treasury-intel.webp",
+    "armory": "icons/treasury/treasury-armory.webp",
+    "seed": "icons/treasury/treasury-seed.webp"
+  },
+  "badgeIcons": {
+    "act": "icons/badge/badge-act.webp",
+    "hit": "icons/badge/badge-hit.webp",
+    "fullmoon": "icons/badge/badge-fullmoon.webp",
+    "weakpoint": "icons/badge/badge-weakpoint.webp",
+    "overload": "icons/badge/badge-overload.webp",
+    "alert": "icons/badge/badge-alert.webp"
+  },
+  "shopIcons": {
+    "normal": "icons/shop/shop-normal.webp",
+    "trap": "icons/shop/shop-trap.webp",
+    "merit": "icons/shop/shop-merit.webp",
+    "tome": "icons/shop/shop-tome.webp",
+    "owned": "icons/shop/shop-owned.webp"
+  },
+  "saveIcons": {
+    "auto": "icons/save/save-auto.webp",
+    "filled": "icons/save/save-filled.webp",
+    "empty": "icons/save/save-empty.webp"
+  },
+  "facilityIcons": {
+    "500": "icons/facility/fac-500.webp",
+    "501": "icons/facility/fac-501.webp",
+    "502": "icons/facility/fac-502.webp",
+    "503": "icons/facility/fac-503.webp",
+    "504": "icons/facility/fac-504.webp",
+    "505": "icons/facility/fac-505.webp",
+    "506": "icons/facility/fac-506.webp",
+    "507": "icons/facility/fac-507.webp",
+    "508": "icons/facility/fac-508.webp",
+    "509": "icons/facility/fac-509.webp",
+    "510": "icons/facility/fac-510.webp",
+    "511": "icons/facility/fac-511.webp"
+  },
+  "materialIcons": {
+    "0": "icons/material/mat-0.webp",
+    "1": "icons/material/mat-1.webp",
+    "2": "icons/material/mat-2.webp",
+    "3": "icons/material/mat-3.webp",
+    "4": "icons/material/mat-4.webp",
+    "5": "icons/material/mat-5.webp"
+  },
+  "arrayIcons": {
+    "1": "icons/array/arr-1.webp",
+    "2": "icons/array/arr-2.webp",
+    "3": "icons/array/arr-3.webp",
+    "4": "icons/array/arr-4.webp",
+    "5": "icons/array/arr-5.webp",
+    "6": "icons/array/arr-6.webp"
+  },
+  "wardrobeIcons": {
+    "dressed": "icons/wardrobe/ward-dressed.webp",
+    "nude": "icons/wardrobe/ward-nude.webp",
+    "lingerie": "icons/wardrobe/ward-lingerie.webp",
+    "weapon": "icons/wardrobe/ward-weapon.webp",
+    "armor": "icons/wardrobe/ward-armor.webp",
+    "accessory": "icons/wardrobe/ward-accessory.webp"
+  },
+  "expeditionSchoolIcons": {
+    "berserk": "icons/expedition/exp-school-berserk.webp",
+    "fortress": "icons/expedition/exp-school-fortress.webp",
+    "succubus": "icons/expedition/exp-school-succubus.webp",
+    "overlord": "icons/expedition/exp-school-overlord.webp"
+  },
+  "consumableIcons": {
+    "400": "icons/consumable/cons-400.webp",
+    "401": "icons/consumable/cons-401.webp",
+    "402": "icons/consumable/cons-402.webp",
+    "403": "icons/consumable/cons-403.webp",
+    "404": "icons/consumable/cons-404.webp",
+    "405": "icons/consumable/cons-405.webp",
+    "406": "icons/consumable/cons-406.webp",
+    "407": "icons/consumable/cons-407.webp",
+    "408": "icons/consumable/cons-408.webp",
+    "409": "icons/consumable/cons-409.webp",
+    "410": "icons/consumable/cons-410.webp",
+    "411": "icons/consumable/cons-411.webp",
+    "412": "icons/consumable/cons-412.webp",
+    "413": "icons/consumable/cons-413.webp",
+    "414": "icons/consumable/cons-414.webp",
+    "415": "icons/consumable/cons-415.webp",
+    "416": "icons/consumable/cons-416.webp",
+    "417": "icons/consumable/cons-417.webp",
+    "418": "icons/consumable/cons-418.webp",
+    "419": "icons/consumable/cons-419.webp",
+    "420": "icons/consumable/cons-420.webp",
+    "421": "icons/consumable/cons-421.webp",
+    "422": "icons/consumable/cons-422.webp",
+    "423": "icons/consumable/cons-423.webp"
+  },
+  "trainItemIcons": {
+    "29": "icons/train_item/titem-29.webp",
+    "30": "icons/train_item/titem-30.webp",
+    "31": "icons/train_item/titem-31.webp",
+    "33": "icons/train_item/titem-33.webp",
+    "40": "icons/train_item/titem-40.webp",
+    "41": "icons/train_item/titem-41.webp",
+    "45": "icons/train_item/titem-45.webp"
+  },
+  "gardenIcons": {
+    "1": "icons/garden/garden-1.webp",
+    "2": "icons/garden/garden-2.webp",
+    "3": "icons/garden/garden-3.webp",
+    "4": "icons/garden/garden-4.webp"
+  },
+  "strategyIcons": {
+    "salvo": "icons/strategy/strat-salvo.webp",
+    "ascend": "icons/strategy/strat-ascend.webp"
+  }
+}

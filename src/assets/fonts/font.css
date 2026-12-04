@@ -1,0 +1,27 @@
+@font-face {
+    font-family: 'SYYuanti SC';
+    src: url("./siyuanyuanti.ttf");
+    font-weight: normal;
+    font-style: normal;
+}
+
+@font-face {
+    font-family: 'MS Mincho';
+    src: url("./MSMINCHO.TTF");
+    font-weight: normal;
+    font-style: normal;
+}
+
+@font-face {
+    font-family: 'EraMono SC';
+    src: url("./EraMono SC.ttf");
+    font-weight: normal;
+    font-style: normal;
+}
+
+@font-face {
+    font-family: 'EraPixel';
+    src: url("./EraPixel.ttf");
+    font-weight: normal;
+    font-style: normal;
+}

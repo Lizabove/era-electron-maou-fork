@@ -1,0 +1,23 @@
+{
+  "devDependencies": {
+    "@babel/core": "^7.28.6",
+    "@babel/preset-env": "^7.28.6",
+    "babel-loader": "^9.2.1",
+    "cross-env": "^7.0.3",
+    "webpack": "^5.104.1",
+    "webpack-cli": "^5.1.4"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "lint-staged": {
+    "ere/**/*.js": [
+      "eslint --fix"
+    ]
+  },
+  "name": "test-resources",
+  "scripts": {
+    "webpack": "cross-env NODE_OPTIONS=--max-old-space-size=8192 webpack"
+  },
+  "version": "0001"
+}

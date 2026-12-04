@@ -1,0 +1,59 @@
+workflow:
+  rules:
+    - if: $CI_COMMIT_TAG
+
+variables:
+  CALL_SIGN: 'x'
+
+build:
+  stage: build
+  tags:
+    - shell
+  variables:
+    NODE_OPTIONS: "--openssl-legacy-provider"
+  script:
+    - git lfs pull
+    - git submodule update --init src/kojo-loader webpack-plugin
+    - pnpm install
+    - pnpm run win:build
+    - pnpm run electron:build
+    - 'mega-login "$MEGA_EMAIL" "$MEGA_PWD" || true'
+    - 'mega-put -c dist_electron/ere-${CI_COMMIT_TAG}-win-x64.7z /era-electron/${CI_COMMIT_TAG}/ere-${CI_COMMIT_TAG}-win-x64.7z'
+    - 'mega-put -c dist_electron/ere-${CI_COMMIT_TAG}-mac-x64.dmg /era-electron/${CI_COMMIT_TAG}/ere-${CI_COMMIT_TAG}-mac-x64.dmg'
+    - 'mega-put -c dist_electron/ere-${CI_COMMIT_TAG}-mac-arm64.dmg /era-electron/${CI_COMMIT_TAG}/ere-${CI_COMMIT_TAG}-mac-arm64.dmg'
+    - |
+      MEGA_URL=$(mega-export -a "/era-electron/${CI_COMMIT_TAG}" 2>&1 | grep -oE 'https://mega\.nz/[^[:space:]]+' | head -n1)
+      echo "MEGA_URL=${MEGA_URL}" > mega.env
+  artifacts:
+    reports:
+      dotenv: mega.env
+
+pages:
+  stage: deploy
+  tags:
+    - shell
+  script:
+    - node ci/pages.js
+  artifacts:
+    paths:
+      - public
+
+release:
+  stage: deploy
+  image: registry.gitlab.com/gitlab-org/release-cli:v0.24.0
+  needs:
+    - job: build
+  tags:
+    - docker
+  script:
+    - sed -i '1,3d' ./RELEASE.md
+    - echo "Releasing..."
+  release:
+    tag_name: $CI_COMMIT_TAG
+    name: 'EraElectron v$CI_COMMIT_TAG ($CALL_SIGN)'
+    description: './RELEASE.md'
+    assets:
+      links:
+        - name: '[游戏引擎] EraElectron $CI_COMMIT_TAG ($CALL_SIGN) 下载'
+          url: '$MEGA_URL'
+          link_type: package

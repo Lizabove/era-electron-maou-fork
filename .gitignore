@@ -1,0 +1,4 @@
+/dist_electron
+/node_modules
+/.idea
+.DS_Store

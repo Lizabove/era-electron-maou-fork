@@ -1,0 +1,74 @@
+{
+  "config": {
+    "system": {
+      "_replace": false,
+      "collapseBlankLines": false,
+      "disableClear": false,
+      "extendedCharaTables": [],
+      "hideUserInput": false,
+      "resource": false,
+      "saveCompressedData": false,
+      "saveFiles": 10
+    },
+    "window": {
+      "audio": 100,
+      "autoMax": false,
+      "fontSize": 16,
+      "height": 880,
+      "orientation": 1,
+      "width": 1000
+    }
+  },
+  "extend": {},
+  "fixed": {
+    "system": {
+      "collapseBlankLines": true,
+      "resource": true
+    }
+  },
+  "names": {
+    "base": {
+      "0": {
+        "n": "体力",
+        "k": "base0",
+        "t": "number"
+      }
+    }
+  },
+  "static": {
+    "relationship": {
+      "callname": {},
+      "relation": {}
+    },
+    "base": {
+      "体力": 0
+    },
+    "gamebase": {
+      "author": "你",
+      "info": "引擎测试",
+      "year": "2023 ～",
+      "title": "Test",
+      "gameCode": 29406,
+      "defaultChara": 0,
+      "version": 1,
+      "allowVersion": 1
+    },
+    "chara": {
+      "0": {
+        "id": 0,
+        "name": "你",
+        "callname": "你",
+        "base": {
+          "0": 2000
+        }
+      }
+    },
+    "global": {}
+  },
+  "res": {
+    "test": {
+      "path": "res/test.mp3",
+      "type": 1
+    }
+  }
+}
