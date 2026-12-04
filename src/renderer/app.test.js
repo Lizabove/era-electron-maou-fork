@@ -354,4 +354,62 @@ describe('app.vue', () => {
       vi.useRealTimers();
     }
   });
+
+  it('renders pure-text top-right hot-update percentage badge and dispatches reload/restart actions', async () => {
+    let statusHandler = null;
+    const reloadGame = vi.fn();
+    const restartToApply = vi.fn();
+    window.hotUpdate = {
+      onStatus: vi.fn((cb) => {
+        statusHandler = cb;
+        return () => {
+          statusHandler = null;
+        };
+      }),
+      reloadGame,
+      restartToApply,
+    };
+
+    try {
+      const wrapper = await mountApp();
+      expect(wrapper.find('[data-hotupdate-badge]').exists()).toBe(false);
+
+      statusHandler({
+        stage: 'downloading',
+        versionName: '1.2.3',
+        percent: 42,
+        completedFiles: 3,
+        totalFiles: 7,
+      });
+      await nextTick();
+      expect(wrapper.find('[data-hotupdate-badge]').text()).toContain(
+        '检测到更新 v1.2.3 · 42%',
+      );
+
+      statusHandler({
+        stage: 'ready-reload',
+        versionName: '1.2.3',
+      });
+      await nextTick();
+      expect(wrapper.find('[data-hotupdate-badge]').text()).toContain(
+        'v1.2.3 已就绪 · 点击重载',
+      );
+      await wrapper.find('.era-hotupdate-text').trigger('click');
+      expect(reloadGame).toHaveBeenCalledTimes(1);
+
+      statusHandler({
+        stage: 'ready-restart',
+        versionName: '1.2.3',
+        hasEngineUpdate: true,
+      });
+      await nextTick();
+      expect(wrapper.find('[data-hotupdate-badge]').text()).toContain(
+        'v1.2.3 已就绪（含界面） · 点击重启',
+      );
+      await wrapper.find('.era-hotupdate-text').trigger('click');
+      expect(restartToApply).toHaveBeenCalledTimes(1);
+    } finally {
+      delete window.hotUpdate;
+    }
+  });
 });

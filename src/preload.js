@@ -1,3 +1,8 @@
+/*
+ * Modified from EraElectron v5.0.0 (GPL-2.0-only)
+ * Modified by Lizabove (2026-12-04) — https://github.com/Lizabove/era-electron-maou-fork
+ * Changes: expose window.hotUpdate bridge for silent background hot-update status and reload/restart actions.
+ */
 const { contextBridge, ipcRenderer } = require('electron');
 
 const { engineCommand } = require('@/renderer/utils/embedded');
@@ -33,4 +38,16 @@ contextBridge.exposeInMainWorld('era', {
 contextBridge.exposeInMainWorld('findInPage', {
   listen: (cb) => ipcRenderer.on('findInPage', (_, msg) => cb(msg)),
   find: (keyword) => ipcRenderer.send('findInPage', keyword),
+});
+
+contextBridge.exposeInMainWorld('hotUpdate', {
+  onStatus: (cb) => {
+    const listener = (_, msg) => cb(msg);
+    ipcRenderer.on('hotUpdate:status', listener);
+    return () => ipcRenderer.removeListener('hotUpdate:status', listener);
+  },
+  reloadGame: () => ipcRenderer.send('hotUpdate:action', { action: 'reload' }),
+  restartToApply: () =>
+    ipcRenderer.send('hotUpdate:action', { action: 'restart' }),
+  checkNow: () => ipcRenderer.send('hotUpdate:action', { action: 'check' }),
 });

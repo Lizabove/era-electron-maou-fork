@@ -105,6 +105,8 @@ const buttonValCount = ref(0);
 const copyrightVisible = ref(false);
 const configVisible = ref(false);
 const defaultSetting = ref({});
+const hotUpdateState = ref({ stage: 'idle' });
+const hotUpdateDismissed = ref(false);
 const inputParam = ref({});
 const lines = ref([]);
 const gameBase = ref({});
@@ -1306,10 +1308,101 @@ connector.ready();
 // -----------------------
 let flagFindInPage = true;
 let keyword = '';
+let stopHotUpdateListener = null;
+let hotUpdateAutoHideTimer;
+
+const hotUpdateText = computed(() => {
+  if (hotUpdateDismissed.value) return '';
+  const st = hotUpdateState.value || {};
+  const ver = st.versionName ? `v${st.versionName}` : '';
+  switch (st.stage) {
+    case 'downloading':
+      return `检测到更新 ${ver} · ${Number(st.percent || 0)}%`.trim();
+    case 'applying':
+      return `正在校验更新 ${ver}…`.trim();
+    case 'ready-reload':
+      return `${ver} 已就绪 · 点击重载`.trim();
+    case 'ready-restart':
+      return `${ver} 已就绪（含界面） · 点击重启`.trim();
+    case 'manual-required':
+      return `发现大版本 ${ver} · 前往下载`.trim();
+    case 'up-to-date':
+      return st.manual ? `已是最新版本 ${ver}`.trim() : '';
+    case 'error':
+      return '热更新失败，下次启动重试';
+    default:
+      return '';
+  }
+});
+
+const hotUpdateTooltip = computed(() => {
+  const st = hotUpdateState.value || {};
+  if (st.stage === 'downloading') {
+    return `正在后台静默下载（${st.completedFiles || 0}/${st.totalFiles || 0}）`;
+  }
+  if (st.stage === 'ready-reload') {
+    return '点击立即重载游戏以应用最新热更新';
+  }
+  if (st.stage === 'ready-restart') {
+    return '包含界面/引擎更新，点击立即重启并自动生效';
+  }
+  if (st.stage === 'manual-required') {
+    return '当前版本跨度较大，点击前往发布页下载整合包';
+  }
+  if (st.stage === 'error' && st.message) {
+    return st.message;
+  }
+  return '';
+});
+
+const hotUpdateClickable = computed(() =>
+  ['ready-reload', 'ready-restart', 'manual-required'].includes(
+    hotUpdateState.value?.stage,
+  ),
+);
+
+const hotUpdateDismissable = computed(() =>
+  ['ready-reload', 'ready-restart', 'manual-required', 'error'].includes(
+    hotUpdateState.value?.stage,
+  ),
+);
+
+function onHotUpdateStatus(status) {
+  if (hotUpdateAutoHideTimer !== undefined) {
+    clearTimeout(hotUpdateAutoHideTimer);
+    hotUpdateAutoHideTimer = undefined;
+  }
+  hotUpdateDismissed.value = false;
+  hotUpdateState.value = status || { stage: 'idle' };
+  if (
+    status?.stage === 'error' ||
+    (status?.stage === 'up-to-date' && status?.manual)
+  ) {
+    hotUpdateAutoHideTimer = setTimeout(() => {
+      hotUpdateAutoHideTimer = undefined;
+      hotUpdateState.value = { stage: 'idle' };
+    }, 4500);
+  }
+}
+
+function handleHotUpdateClick() {
+  const st = hotUpdateState.value;
+  if (!st) return;
+  if (st.stage === 'ready-reload') {
+    window.hotUpdate?.reloadGame?.();
+  } else if (st.stage === 'ready-restart') {
+    window.hotUpdate?.restartToApply?.();
+  } else if (st.stage === 'manual-required' && st.releasePage) {
+    window.open(st.releasePage, '_blank');
+  }
+}
 
 onMounted(() => {
   if (loadingFlag) {
     scheduleCursorBusy();
+  }
+  if (typeof window !== 'undefined' && window.hotUpdate?.onStatus) {
+    stopHotUpdateListener = window.hotUpdate.onStatus(onHotUpdateStatus);
   }
   window.addEventListener('mousedown', onWindowMouseDown);
   window.addEventListener('mouseup', onWindowMouseUp);
@@ -1320,6 +1413,14 @@ onMounted(() => {
 onBeforeUnmount(() => {
   clearCursorBusy();
   stopRightHold();
+  if (hotUpdateAutoHideTimer !== undefined) {
+    clearTimeout(hotUpdateAutoHideTimer);
+    hotUpdateAutoHideTimer = undefined;
+  }
+  if (typeof stopHotUpdateListener === 'function') {
+    stopHotUpdateListener();
+    stopHotUpdateListener = null;
+  }
   window.removeEventListener('mousedown', onWindowMouseDown);
   window.removeEventListener('mouseup', onWindowMouseUp);
   window.removeEventListener('blur', stopRightHold);
@@ -1514,6 +1615,32 @@ window['findInPage'].listen(async () => {
       _location.reload();
     "
   />
+  <div
+    v-if="hotUpdateText"
+    class="era-hotupdate-badge"
+    :class="{
+      'is-clickable': hotUpdateClickable,
+      'is-ready':
+        hotUpdateState.stage === 'ready-reload' ||
+        hotUpdateState.stage === 'ready-restart',
+      'is-error': hotUpdateState.stage === 'error',
+    }"
+    :title="hotUpdateTooltip"
+    data-hotupdate-badge
+  >
+    <span class="era-hotupdate-text" @click="handleHotUpdateClick">{{
+      hotUpdateText
+    }}</span>
+    <button
+      v-if="hotUpdateDismissable"
+      type="button"
+      class="era-hotupdate-close"
+      aria-label="关闭热更新提示"
+      @click.stop="hotUpdateDismissed = true"
+    >
+      ×
+    </button>
+  </div>
 </template>
 
 <style lang="scss">
@@ -1559,5 +1686,56 @@ body.era-shell-modern *,
 body.era-shell-modern *::before,
 body.era-shell-modern *::after {
   box-sizing: border-box;
+}
+
+.era-hotupdate-badge {
+  position: fixed;
+  top: 10px;
+  right: 14px;
+  z-index: 9999;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 9px;
+  border-radius: 4px;
+  background: rgba(14, 11, 18, 0.82);
+  border: 1px solid rgba(212, 175, 108, 0.35);
+  color: #e6dcc8;
+  font-size: 12px;
+  line-height: 1.4;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.02em;
+  pointer-events: none;
+  user-select: none;
+}
+
+.era-hotupdate-badge.is-clickable,
+.era-hotupdate-badge .era-hotupdate-close {
+  pointer-events: auto;
+  cursor: pointer;
+}
+
+.era-hotupdate-badge.is-ready {
+  border-color: rgba(114, 196, 130, 0.72);
+  color: #b9f3c4;
+}
+
+.era-hotupdate-badge.is-error {
+  border-color: rgba(226, 106, 106, 0.6);
+  color: #f4b2b2;
+}
+
+.era-hotupdate-close {
+  border: 0;
+  padding: 0 2px;
+  background: transparent;
+  color: inherit;
+  font-size: 13px;
+  line-height: 1;
+  opacity: 0.75;
+}
+
+.era-hotupdate-close:hover {
+  opacity: 1;
 }
 </style>

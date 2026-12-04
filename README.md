@@ -13,6 +13,7 @@
 3. **右键长按连续快进（`src/renderer/app.vue`）**：右键按住 150ms 后以 30ms 节流连续推进 `any` 输入，松开或遇到选项菜单即停。
 4. **运行期判空与输入竞态加固（`src/era/model/era-api.js`、`era-api-base.js`、`era-set.js`）**：单调 `inputKey` 防同毫秒冲突、缺失存档/坏 gzip 容错、静态表与全局存档键判空。
 5. **第三方身份与版本提示（`src/renderer/components/copyright-dialog.vue`）**：明确标注本引擎为 Maou Redux 第三方修改版、许可证为 `GPL-2.0-only` 并附源码仓库链接。
+6. **最小按需静默热更新器（`src/era/hot-updater.js`、`src/background.js`、`src/preload.js`、`src/renderer/app.vue`）**：检测游戏目录 `hot-update.json` 后自动后台按 SHA-256 最小差量拉取变更的脚本/资源与 `app.asar`，在右上角以纯文字显示百分比进度，校验通过后支持点击重载或冷替换重启生效。
 
 ## 构建说明
 

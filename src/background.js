@@ -1,3 +1,8 @@
+/*
+ * Modified from EraElectron v5.0.0 (GPL-2.0-only)
+ * Modified by Lizabove (2026-12-04) — https://github.com/Lizabove/era-electron-maou-fork
+ * Changes: integrate per-file SHA-256 hot-updater (hot-updater.js) with deferred app.asar swap on quit.
+ */
 'use strict';
 
 /**
@@ -49,6 +54,10 @@ const log4js = require('log4js');
 const semver = require('semver');
 const { createProtocol } = require('vue-cli-plugin-electron-builder/lib');
 
+const {
+  createHotUpdater,
+  hasHotUpdateConfig,
+} = require('@/era/hot-updater');
 const Era = require('@/era/model/era-class');
 const generateDataBean = require('@/era/tools/generate-data-beans');
 const generateStaticData = require('@/era/tools/generate-static-data');
@@ -142,6 +151,7 @@ const pathList = {
 // -----------------------
 const updateGameConfigKey = 'update-game',
   updateEngineConfigKey = 'update-engine';
+let activeHotUpdater = null;
 
 if (configStore.get(updateGameConfigKey) === void 0) {
   configStore.set(updateGameConfigKey, true);
@@ -314,6 +324,20 @@ async function createWindow() {
             checked: configStore.get(updateGameConfigKey),
             click(event) {
               configStore.set(updateGameConfigKey, event.checked);
+            },
+          },
+          {
+            label: '立即检查热更新',
+            sublabel: '从配置的热更新通道检查并静默下载增量更新',
+            toolTip: '从配置的热更新通道检查并静默下载增量更新',
+            click() {
+              if (activeHotUpdater && era?.path) {
+                activeHotUpdater.checkAndDownload({
+                  gamePath: era.path,
+                  meta: era.staticData?.gamebase,
+                  manual: true,
+                });
+              }
             },
           },
           {
@@ -494,6 +518,24 @@ async function createWindow() {
     }
   }
 
+  const appAsarPath = app.isPackaged
+    ? join(process.resourcesPath, 'app.asar')
+    : '';
+  const hotUpdater = createHotUpdater({
+    fetchImpl: (...args) => net.fetch(...args),
+    appAsarPath,
+    isPackagedAsar: Boolean(appAsarPath && existsSync(appAsarPath)),
+    exePath: app.getPath('exe'),
+    logger,
+    onStatus: (status) => {
+      if (win && !win.isDestroyed()) {
+        win.webContents.send('hotUpdate:status', status);
+      }
+    },
+    quitApp: () => app.quit(),
+  });
+  activeHotUpdater = hotUpdater;
+
   const era = new Era(
     gamePath,
     connect,
@@ -515,31 +557,35 @@ async function createWindow() {
       } else {
         setMenu(pathList.push(name, _path));
         configStore.set('last', _path);
-        if (configStore.get(updateGameConfigKey) && meta.versionCheck) {
-          net
-            .request(`${meta.versionCheck}?${new Date().getTime()}`)
-            .on('response', (res) =>
-              res.on('data', (chunk) => {
-                const versionArr = chunk.toString().split('\n'),
-                  newVersion = Number(versionArr[0]),
-                  minUpdateAllowVersion = Number(versionArr[1] || 0);
-                if (newVersion > meta.version) {
-                  win.webContents.send('connector', {
-                    action: 'findNewVersion',
-                    data: {
-                      baseZip:
-                        meta.version >= minUpdateAllowVersion && meta.baseZip,
-                      new: newVersion,
-                      now: meta.version,
-                      update: meta.site,
-                    },
-                  });
-                }
-                logger.info('checking game version done...');
-              }),
-            )
-            .on('error', () => logger.warn('checking game version failed...'))
-            .end();
+        if (configStore.get(updateGameConfigKey)) {
+          if (hasHotUpdateConfig(_path)) {
+            hotUpdater.checkAndDownload({ gamePath: _path, meta });
+          } else if (meta.versionCheck) {
+            net
+              .request(`${meta.versionCheck}?${new Date().getTime()}`)
+              .on('response', (res) =>
+                res.on('data', (chunk) => {
+                  const versionArr = chunk.toString().split('\n'),
+                    newVersion = Number(versionArr[0]),
+                    minUpdateAllowVersion = Number(versionArr[1] || 0);
+                  if (newVersion > meta.version) {
+                    win.webContents.send('connector', {
+                      action: 'findNewVersion',
+                      data: {
+                        baseZip:
+                          meta.version >= minUpdateAllowVersion && meta.baseZip,
+                        new: newVersion,
+                        now: meta.version,
+                        update: meta.site,
+                      },
+                    });
+                  }
+                  logger.info('checking game version done...');
+                }),
+              )
+              .on('error', () => logger.warn('checking game version failed...'))
+              .end();
+          }
         }
       }
     },
@@ -639,6 +685,31 @@ async function createWindow() {
     }
   });
 
+  ipcMain.on('hotUpdate:action', (_, msg) => {
+    switch (msg?.action) {
+      case 'reload':
+        if (era.path) {
+          era.reloadFiles(era.path);
+        }
+        if (win && !win.isDestroyed()) {
+          win.webContents.reload();
+        }
+        break;
+      case 'restart':
+        hotUpdater.applyDeferredAndQuit({ relaunch: true });
+        break;
+      case 'check':
+        if (era.path) {
+          hotUpdater.checkAndDownload({
+            gamePath: era.path,
+            meta: era.staticData?.gamebase,
+            manual: true,
+          });
+        }
+        break;
+    }
+  });
+
   setMenu(pathList.get());
 
   protocol.handle('eeip', (request) => {
@@ -684,6 +755,12 @@ async function createWindow() {
 // -----------------------
 // Quit when all windows are closed.
 app.on('window-all-closed', () => app.quit());
+
+app.on('will-quit', () => {
+  if (activeHotUpdater?.hasPendingDeferred()) {
+    activeHotUpdater.launchDeferredSwap({ relaunch: false });
+  }
+});
 
 app.on('web-contents-created', (_, webContents) =>
   webContents.setWindowOpenHandler((detail) => {
