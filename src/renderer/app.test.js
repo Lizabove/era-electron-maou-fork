@@ -355,6 +355,39 @@ describe('app.vue', () => {
     }
   });
 
+  it('starts right-hold timer before waitAnyKey arrives and advances subsequent battle frames cleanly', async () => {
+    vi.useFakeTimers();
+    try {
+      await mountApp();
+      handlers.prepare();
+      // Right mouse held down during transition while any is not yet active
+      window.dispatchEvent(new MouseEvent('mousedown', { button: 2 }));
+
+      handlers.input({
+        config: { any: true, hideInput: true, useRule: false },
+        inputKey: 'k_battle_1',
+      });
+      vi.advanceTimersByTime(150);
+      expect(connector.returnInput).toHaveBeenCalledWith('k_battle_1', {
+        continue: false,
+        val: ' ',
+      });
+
+      handlers.printButton({ accelerator: 1, config: {}, content: '继续' });
+      handlers.printButton({ accelerator: 2, config: {}, content: '撤退' });
+      handlers.input({ config: { any: false }, inputKey: 'k_choice' });
+      vi.advanceTimersByTime(60);
+      expect(connector.returnInput).not.toHaveBeenCalledWith(
+        'k_choice',
+        expect.anything(),
+      );
+
+      window.dispatchEvent(new MouseEvent('mouseup', { button: 2 }));
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
   it('renders pure-text top-right hot-update percentage badge and dispatches reload/restart actions', async () => {
     let statusHandler = null;
     const reloadGame = vi.fn();

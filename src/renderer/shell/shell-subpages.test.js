@@ -1017,6 +1017,34 @@ describe('Universal edge-arrow paging (paging-utils & ModernShell)', () => {
     });
     expect(shellState.expeditionStage).toBe(0);
   });
+
+  it('BattleHudBanner renders pure-text skip button and emits skip-battle when canSkip is true', async () => {
+    const hud = mount(BattleHudBanner, {
+      props: {
+        canSkip: true,
+        battle: {
+          kind: 'duel',
+          turn: 2,
+          maxTurn: 10,
+          isFinal: false,
+          left: { cid: 0, name: '魔王', lv: 10, hp: 5000, maxHp: 5000, mp: 1000, maxMp: 1000, atk: 50, def: 40, tags: [] },
+          right: { cid: 1, name: '勇者', lv: 8, hp: 800, maxHp: 1200, mp: 400, maxMp: 400, atk: 40, def: 30, tags: [] },
+        },
+      },
+    });
+    const skipBtn = hud.find('[data-battle-skip]');
+    expect(skipBtn.exists()).toBe(true);
+    expect(skipBtn.text()).toContain('快进跳过');
+    await skipBtn.trigger('click');
+    await hud.find('[data-battle-hud-banner]').trigger('click');
+    expect(hud.emitted('skip-battle')).toHaveLength(2);
+
+    await hud.setProps({ canSkip: false });
+    expect(hud.find('[data-battle-skip]').exists()).toBe(false);
+    await hud.find('[data-battle-hud-banner]').trigger('click');
+    expect(hud.emitted('skip-battle')).toHaveLength(2);
+    hud.unmount();
+  });
 });
 
 describe('Modern Subpages Refactor (Quest, Atelier, SovereignTalent, PersonalChronicle)', () => {

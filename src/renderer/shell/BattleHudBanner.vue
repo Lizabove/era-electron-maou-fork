@@ -16,7 +16,11 @@ const props = defineProps({
   battle: { type: Object, required: true },
   motionLevel: { type: String, default: 'full' },
   expeditionStage: { type: Number, default: 0 },
+  canSkip: { type: Boolean, default: false },
 });
+
+// eslint-disable-next-line no-undef
+const emit = defineEmits(['skip-battle']);
 
 const battleBgSrc = computed(
   () =>
@@ -114,8 +118,10 @@ function formatDelta(val, prefix = '') {
     :class="{
       'is-final': Boolean(battle.isFinal),
       'is-shaking': isShaking,
+      'is-skippable': canSkip,
     }"
     aria-label="战斗状态栏"
+    @click.left="canSkip && emit('skip-battle')"
   >
     <div class="battle-banner-bg" aria-hidden="true">
       <img
@@ -218,6 +224,16 @@ function formatDelta(val, prefix = '') {
         />
         <span>{{ stripShellEmoji(highlightEvent.label) }}</span>
       </div>
+      <button
+        v-if="canSkip"
+        type="button"
+        class="battle-skip-btn"
+        data-battle-skip
+        title="立即快进跳过本场战斗播报（也可按空格、左键正文或长按右键）"
+        @click.stop="emit('skip-battle')"
+      >
+        快进跳过
+      </button>
     </div>
 
     <div v-if="!isParty && right" class="fighter-col is-right">
@@ -517,6 +533,34 @@ function formatDelta(val, prefix = '') {
   font-size: calc(10.5px * var(--era-ui-scale, 1));
   color: #c8bdb4;
   white-space: nowrap;
+}
+
+.battle-hud-banner.is-skippable {
+  cursor: pointer;
+}
+
+.battle-skip-btn {
+  margin-top: 2px;
+  padding: 2px 10px;
+  border-radius: 999px;
+  border: 1px solid rgba(207, 168, 107, 0.55);
+  background: rgba(24, 18, 16, 0.84);
+  color: #f4d89c;
+  font-size: calc(11px * var(--era-ui-scale, 1));
+  font-weight: 600;
+  line-height: 1.4;
+  white-space: nowrap;
+  cursor: pointer;
+  transition:
+    background 0.15s ease,
+    border-color 0.15s ease,
+    color 0.15s ease;
+
+  &:hover {
+    background: rgba(207, 168, 107, 0.22);
+    border-color: rgba(244, 216, 156, 0.9);
+    color: #fff3d6;
+  }
 }
 
 .monster-empty {

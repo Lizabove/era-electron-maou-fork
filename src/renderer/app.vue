@@ -1,7 +1,7 @@
 <script setup>
 /*
  * Modified from EraElectron v5.0.0 (GPL-2.0-only)
- * Modified by Lizabove (2026-11-19 ~ 2026-12-04) — https://github.com/Lizabove/era-electron-maou-fork
+ * Modified by Lizabove (2026-11-19 ~ 2026-12-06) — https://github.com/Lizabove/era-electron-maou-fork
  * Changes: ModernShell switching, __ui intent dispatch, backlog/soft-clear watermarks, right-hold fast-forward, cursor busy state, and defensive null guards.
  */
 import { ElMessage, ElMessageBox, ElNotification } from 'element-plus';
@@ -457,10 +457,9 @@ function onWindowMouseDown(event) {
     }
   }
   stopRightHold();
-  if (!inputParam.value['any']) {
-    return;
+  if (inputParam.value['any']) {
+    advanceRightHold();
   }
-  advanceRightHold();
   rightHoldDelayTimer = setTimeout(() => {
     rightHoldDelayTimer = undefined;
     advanceRightHold();
@@ -1476,6 +1475,7 @@ window['findInPage'].listen(async () => {
     :back-style="backStyle"
     :button-val-count="buttonValCount"
     :default-setting="defaultSetting"
+    :dialog-open="Boolean(configVisible || copyrightVisible)"
     :game-base="gameBase"
     :game-config="gameConfig"
     :get-line-key-root="getLineKeyRoot"

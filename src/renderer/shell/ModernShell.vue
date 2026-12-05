@@ -64,6 +64,7 @@ const props = defineProps({
   backStyle: { type: Object, default: () => ({}) },
   buttonValCount: { type: Number, default: 0 },
   defaultSetting: { type: Object, default: () => ({}) },
+  dialogOpen: { type: Boolean, default: false },
   gameBase: { type: Object, default: () => ({}) },
   gameConfig: { type: Object, default: () => ({}) },
   getLineKeyRoot: { type: Function, required: true },
@@ -668,8 +669,17 @@ let lastWheelAdvanceAt = 0;
 let passagePointerDown = null;
 
 function hasActiveOverlay() {
+  const hasDomModal =
+    typeof document !== 'undefined' &&
+    Boolean(
+      document.activeElement?.closest?.(
+        '.el-dialog,.el-message-box,.el-overlay',
+      ) || document.querySelector('.el-message-box'),
+    );
   return Boolean(
-    props.shellState?.backlogOpen ||
+    props.dialogOpen ||
+      hasDomModal ||
+      props.shellState?.backlogOpen ||
       props.shellState?.leftDrawerOpen ||
       props.shellState?.rightDrawerOpen ||
       props.shellState?.activeModal,
@@ -765,19 +775,48 @@ function closeOverlaysAndRefocus() {
 }
 
 function onWindowKeyDown(event) {
-  const hasOverlay =
+  const hasShellOverlay =
     props.shellState?.backlogOpen ||
     props.shellState?.leftDrawerOpen ||
     props.shellState?.rightDrawerOpen ||
     props.shellState?.activeModal;
-  if (event.key === 'Escape' && hasOverlay) {
+  const overlayOpen = hasActiveOverlay();
+  if (event.key === 'Escape' && hasShellOverlay) {
     event.preventDefault();
-    event.stopPropagation();
+    event.stopImmediatePropagation();
     closeOverlaysAndRefocus();
     return;
   }
+  if (overlayOpen) {
+    return;
+  }
   if (
-    !hasOverlay &&
+    props.inputParam?.key &&
+    props.inputParam?.any &&
+    !event.altKey &&
+    !event.ctrlKey &&
+    !event.metaKey
+  ) {
+    if (
+      event.target &&
+      typeof event.target.closest === 'function' &&
+      event.target.closest('.el-dialog,.el-message-box,.el-overlay')
+    ) {
+      return;
+    }
+    const k = event.key;
+    if (
+      k === ' ' ||
+      k === 'Spacebar' ||
+      k === 'Enter' ||
+      (typeof k === 'string' && k.length === 1)
+    ) {
+      event.preventDefault();
+      emit('input-submit');
+      return;
+    }
+  }
+  if (
     passagePaging.value.active &&
     props.inputParam?.key &&
     !props.inputParam?.any &&
@@ -1084,6 +1123,12 @@ onBeforeUnmount(() => {
           :battle="battleHudData"
           :motion-level="motionLevel"
           :expedition-stage="Number(shellState.expeditionStage || 0)"
+          :can-skip="
+            Boolean(
+              inputParam.key && inputParam.any && !battleHudData.isFinal,
+            )
+          "
+          @skip-battle="emit('input-submit')"
         />
         <section
           v-else-if="
@@ -1261,7 +1306,7 @@ onBeforeUnmount(() => {
                   <span class="cue-arrow" />
                   <span>{{
                     inputParam.hideInput
-                      ? '自动播报中：点击正文、滚轮向下或按任意键可快速跳过'
+                      ? '自动播报中：点击战况栏/正文、滚轮向下、按空格/任意键或长按右键可快速跳过'
                       : '点击正文、滚轮向下、按任意键或长按右键继续'
                   }}</span>
                 </div>

@@ -2,7 +2,7 @@
 
 - **Upstream Base**: `https://gitgud.io/umaera/engine/era-electron` tag `5.0.0` (`9135bf6b3f05456af4287642da91ce6ab28e453b`)
 - **Maintainer**: Lizabove (`https://github.com/Lizabove/era-electron-maou-fork`)
-- **Modification Period**: 2026-11-19 ~ 2026-12-04
+- **Modification Period**: 2026-11-19 ~ 2026-12-06
 - **License**: `GPL-2.0-only` (see [`LICENSE`](LICENSE))
 
 ## 1. Modified Upstream Files
@@ -14,6 +14,8 @@
 | `src/era/model/apis/era-set.js` | 2026-11-26, 2026-12-04 | Added non-string key error guard and optional-chaining null guards on `fieldNames`, `staticData`, `data.maxbase`, and `data[tableName]`. |
 | `src/era/model/era-api-base.js` | 2026-11-26, 2026-12-04 | Added null guards for `staticData.chara?.[id]` and `inColRows` columns, plus defensive initialization of `this.global.saves`. |
 | `src/era/model/era-api.js` | 2026-11-19 ~ 2026-12-04 | Added monotonic `inputKey` sequence to avoid same-millisecond collisions, missing-save / corrupt-gzip guards in `loadData`, `__ui` pass-through in `print()`, and null guards in `dict` / `printMultiColumns` / `saves`. |
+| `src/era/model/era-resource.js`, `src/era/model/era-start.js` | 2026-12-05 | Cherry-picked upstream `358e7f5` to normalize `eeip://` and `emip://` protocol URLs with `/` separators on Windows. |
+| `src/era/model/era-class.test.js`, `test-resources/ere/era-electron.js` | 2026-12-05 | Cherry-picked upstream `49a3776` (`setPath` Windows assertion) and dereferenced SDK symlink fixture so full Vitest suite passes on Windows. |
 | `src/main.js` | 2026-11-23, 2026-12-04 | Imported `maou-cursor.css` and initialized `initMaouCursor()`. |
 | `src/preload.js` | 2026-12-04 | Exposed `window.hotUpdate` IPC bridge for silent background hot-update status and reload/restart actions. |
 | `src/background.js` | 2026-12-04 | Integrated `hot-updater.js` with `net.fetch` multi-source diff downloading, manual check menu entry, and deferred `app.asar` cold-swap on quit. |
@@ -21,8 +23,9 @@
 | `src/renderer/components/text-block.vue` | 2026-11-23, 2026-12-04 | Replaced inline `cursor: 'help'` with `data-tooltip-only="true"` and changed `lineHeight` to `'inherit'`. |
 | `src/renderer/components/config-dialog.vue` | 2026-11-19 ~ 2026-12-04 | Added classic/modern shell selector, "指针与特效" cursor preferences tab, and `data-tooltip-only` markers. |
 | `src/renderer/components/copyright-dialog.vue` | 2026-12-04 | Clearly identified the build as `ERA-Electron（Maou Redux 第三方修改版）`, added `GPL-2.0-only` notice and link to `https://github.com/Lizabove/era-electron-maou-fork` alongside upstream credits. |
-| `src/renderer/app.vue` | 2026-11-19 ~ 2026-12-04 | Added `ModernShell` layout switching, `config.__ui` intent dispatch, backlog & soft-clear watermarks, right-mouse-button hold fast-forward, busy cursor scheduling, `hideInput`, `hasUnretiredButtons`, defensive null checks, top-right pure-text hot-update progress badge, and `window.ere.showShellState()`. |
-| `src/renderer/app.test.js`, `src/renderer/components/config-dialog.test.js`, `src/renderer/components/text-block.test.js`, `src/renderer/components/copyright-dialog.test.js` | 2026-11-19 ~ 2026-12-04 | Updated unit tests covering the added behaviors, hot-update badge, and fork attribution. |
+| `src/renderer/app.vue` | 2026-11-19 ~ 2026-12-06 | Added `ModernShell` layout switching, `config.__ui` intent dispatch, backlog & soft-clear watermarks, right-mouse-button hold fast-forward (including transition pre-hold), busy cursor scheduling, `hideInput`, `hasUnretiredButtons`, defensive null checks, top-right pure-text hot-update progress badge, and `window.ere.showShellState()`. |
+| `src/renderer/shell/ModernShell.vue`, `src/renderer/shell/BattleHudBanner.vue` | 2026-12-06 | Added global `window` Space/Enter/any-key fast-forward forwarding while respecting open overlays, plus clickable battle banner and `[快进跳过]` button when battle playback can be skipped. |
+| `src/renderer/app.test.js`, `src/renderer/components/config-dialog.test.js`, `src/renderer/components/text-block.test.js`, `src/renderer/components/copyright-dialog.test.js` | 2026-11-19 ~ 2026-12-06 | Updated unit tests covering the added behaviors, battle fast-forward interactions, hot-update badge, and fork attribution. |
 
 ## 2. Added Files (Licensed under GPL-2.0-only)
 

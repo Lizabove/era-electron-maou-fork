@@ -80,6 +80,7 @@ const appStubs = {
 
 describe('M1 modern shell & backlog', () => {
   beforeEach(() => {
+    vi.restoreAllMocks();
     resetShellState();
   });
 
@@ -277,6 +278,7 @@ describe('M1 modern shell & backlog', () => {
     });
     await nextTick();
     expect(document.body.classList.contains('era-shell-modern')).toBe(false);
+    wrapper.unmount();
   });
 
   it('scales passage text + UI scale via font buttons, advances on wheel down, and handles rapid left-clicks without swallow', async () => {
@@ -373,6 +375,7 @@ describe('M1 modern shell & backlog', () => {
     );
     await scrollEl.trigger('click', { button: 0, clientX: 120, clientY: 100 });
     expect(connector.returnInput).toHaveBeenCalledTimes(2);
+    wrapper.unmount();
   });
 
   it('preserves NBSP alignment and multi-span spacing for juel settlement rows while stripping UI emojis', async () => {
@@ -398,5 +401,80 @@ describe('M1 modern shell & backlog', () => {
     expect(stripShellEmojiPreserveLayout('⛔ 禁行 ⏳ 等待 ❌ 失败 👩‍🔬 主管 ❤')).toBe(
       '禁行 等待 失败 主管 ❤',
     );
+  });
+
+  it('forwards window Space/Enter/printable keys for any-wait fast-forward without focus, while respecting overlays', async () => {
+    const handlers = {};
+    vi.spyOn(connector, 'register').mockImplementation((action, handler) => {
+      handlers[action] = handler;
+    });
+    vi.spyOn(connector, 'registerMenu').mockImplementation(() => {});
+    vi.spyOn(connector, 'ready').mockImplementation(() => {});
+    const returnSpy = vi.spyOn(connector, 'returnInput').mockImplementation(() => {});
+    vi.spyOn(connector, 'saveConfig').mockImplementation(() => {});
+    vi.spyOn(connector, 'restart').mockImplementation(() => {});
+    window.findInPage = { find: vi.fn(), listen: vi.fn() };
+    window.ipc = { load: vi.fn(), listen: vi.fn() };
+
+    const App = (await import('@/renderer/app.vue')).default;
+    const wrapper = mount(App, {
+      attachTo: document.body,
+      global: { stubs: appStubs },
+    });
+    try {
+      handlers.setConfig({
+        config: {
+          window: { shell: 'modern', height: 1080, width: 1920, fontSize: 16 },
+        },
+      });
+      handlers.prepare();
+      await nextTick();
+      // Move focus away from el-input (e.g. after clicking a stage button)
+      if (document.activeElement && typeof document.activeElement.blur === 'function') {
+        document.activeElement.blur();
+      }
+
+      handlers.input({ config: { any: true, hideInput: true }, inputKey: 'k-ff-1' });
+      await nextTick();
+      window.dispatchEvent(
+        new KeyboardEvent('keydown', { key: ' ', cancelable: true }),
+      );
+      expect(returnSpy).toHaveBeenCalledWith('k-ff-1', {
+        val: '',
+        continue: false,
+      });
+
+      handlers.input({ config: { any: true, hideInput: true }, inputKey: 'k-ff-2' });
+      toggleBacklog(true);
+      await nextTick();
+      window.dispatchEvent(
+        new KeyboardEvent('keydown', { key: 'Enter', cancelable: true }),
+      );
+      expect(returnSpy).not.toHaveBeenCalledWith('k-ff-2', expect.anything());
+
+      window.dispatchEvent(
+        new KeyboardEvent('keydown', { key: 'Escape', cancelable: true }),
+      );
+      await nextTick();
+      expect(shellState.backlogOpen).toBe(false);
+      expect(returnSpy).not.toHaveBeenCalledWith('k-ff-2', expect.anything());
+
+      window.dispatchEvent(
+        new KeyboardEvent('keydown', { key: 'a', cancelable: true }),
+      );
+      expect(returnSpy).toHaveBeenCalledWith('k-ff-2', {
+        val: '',
+        continue: false,
+      });
+
+      handlers.input({ config: { any: false }, inputKey: 'k-choice' });
+      await nextTick();
+      window.dispatchEvent(
+        new KeyboardEvent('keydown', { key: ' ', cancelable: true }),
+      );
+      expect(returnSpy).not.toHaveBeenCalledWith('k-choice', expect.anything());
+    } finally {
+      wrapper.unmount();
+    }
   });
 });
