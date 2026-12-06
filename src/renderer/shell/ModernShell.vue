@@ -721,6 +721,10 @@ function onPassageWheel(event) {
     return;
   }
   lastWheelAdvanceAt = now;
+  if (props.inputParam?.pauseCapable) {
+    emit('value-return', '__STEP_NEXT__');
+    return;
+  }
   emit('input-submit');
 }
 
@@ -762,6 +766,10 @@ function onPassageClick(event) {
     ) {
       window.getSelection()?.removeAllRanges?.();
     }
+    if (props.inputParam?.key && props.inputParam?.any && props.inputParam?.pauseCapable) {
+      emit('value-return', '__STEP_NEXT__');
+      return;
+    }
     emit('input-submit');
     return;
   }
@@ -771,6 +779,10 @@ function onPassageClick(event) {
     if (sel && String(sel).length > 0) {
       return;
     }
+  }
+  if (props.inputParam?.key && props.inputParam?.any && props.inputParam?.pauseCapable) {
+    emit('value-return', '__STEP_NEXT__');
+    return;
   }
   emit('input-submit');
 }
@@ -813,11 +825,20 @@ function onWindowKeyDown(event) {
       return;
     }
     const k = event.key;
-    if (props.inputParam?.pauseCapable && (k === ' ' || k === 'Spacebar')) {
-      event.preventDefault();
-      if (!event.repeat) {
-        emit('value-return', '__PAUSE_TOGGLE__');
+    if (props.inputParam?.pauseCapable) {
+      if (k === ' ' || k === 'Spacebar') {
+        event.preventDefault();
+        if (!event.repeat) {
+          emit('value-return', '__PAUSE_TOGGLE__');
+        }
+        return;
       }
+      if (k === 'Enter') {
+        event.preventDefault();
+        emit('value-return', '__STEP_NEXT__');
+        return;
+      }
+      // 自动播报态下屏蔽其他任意键，避免误触直接触发整段狂暴跳过
       return;
     }
     if (
@@ -1150,7 +1171,7 @@ onBeforeUnmount(() => {
               inputParam.key && inputParam.any && !battleHudData.isFinal,
             )
           "
-          @skip-battle="emit('input-submit')"
+          @skip-battle="emit('value-return', '__FAST_FORWARD__')"
         />
         <section
           v-else-if="
@@ -1333,10 +1354,10 @@ onBeforeUnmount(() => {
                   <span>{{
                     inputParam.pauseCapable
                       ? inputParam.carouselPaused
-                        ? '已暂停轮播：按空格继续播放，点击正文/回车/长按右键可快速跳过'
-                        : '自动播报中：按空格暂停，点击战况栏/正文、滚轮向下、按回车/其他键或长按右键可快速跳过'
+                        ? '已暂停轮播：[空格] 继续，左键正文/回车单步下一行，长按右键或点右侧「快进」跳过本段'
+                        : '自动播报中：[空格] 暂停，左键正文/回车/滚轮单步下一行，长按右键或点右侧「快进」跳过本段'
                       : inputParam.hideInput
-                        ? '自动播报中：点击战况栏/正文、滚轮向下、按空格/任意键或长按右键可快速跳过'
+                        ? '自动播报中：点击正文、按回车或长按右键推进/快进'
                         : '点击正文、滚轮向下、按任意键或长按右键继续'
                   }}</span>
                   <button
@@ -1348,6 +1369,16 @@ onBeforeUnmount(() => {
                     @click.stop="emit('value-return', '__PAUSE_TOGGLE__')"
                   >
                     {{ inputParam.carouselPaused ? '[空格] 继续' : '[空格] 暂停' }}
+                  </button>
+                  <button
+                    v-if="inputParam.pauseCapable"
+                    type="button"
+                    class="cue-pause-btn"
+                    data-carousel-skip-btn
+                    :disabled="!inputParam.key"
+                    @click.stop="emit('value-return', '__FAST_FORWARD__')"
+                  >
+                    快进跳过
                   </button>
                 </div>
               </div>
