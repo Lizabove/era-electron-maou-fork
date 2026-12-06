@@ -57,6 +57,7 @@ const { createProtocol } = require('vue-cli-plugin-electron-builder/lib');
 const {
   createHotUpdater,
   hasHotUpdateConfig,
+  rawExistsSync,
 } = require('@/era/hot-updater');
 const Era = require('@/era/model/era-class');
 const generateDataBean = require('@/era/tools/generate-data-beans');
@@ -524,7 +525,7 @@ async function createWindow() {
   const hotUpdater = createHotUpdater({
     fetchImpl: (...args) => net.fetch(...args),
     appAsarPath,
-    isPackagedAsar: Boolean(appAsarPath && existsSync(appAsarPath)),
+    isPackagedAsar: Boolean(appAsarPath && rawExistsSync(appAsarPath)),
     exePath: app.getPath('exe'),
     logger,
     onStatus: (status) => {

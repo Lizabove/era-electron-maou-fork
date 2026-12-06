@@ -18,7 +18,7 @@
 | `src/era/model/era-class.test.js`, `test-resources/ere/era-electron.js` | 2026-12-05 | Cherry-picked upstream `49a3776` (`setPath` Windows assertion) and dereferenced SDK symlink fixture so full Vitest suite passes on Windows. |
 | `src/main.js` | 2026-11-23, 2026-12-04 | Imported `maou-cursor.css` and initialized `initMaouCursor()`. |
 | `src/preload.js` | 2026-12-04 | Exposed `window.hotUpdate` IPC bridge for silent background hot-update status and reload/restart actions. |
-| `src/background.js` | 2026-12-04 | Integrated `hot-updater.js` with `net.fetch` multi-source diff downloading, manual check menu entry, and deferred `app.asar` cold-swap on quit. |
+| `src/background.js` | 2026-12-04, 2026-12-06 | Integrated `hot-updater.js` with `net.fetch` multi-source diff downloading, manual check menu entry, `rawExistsSync` check for packaged `app.asar`, and deferred `app.asar` cold-swap on quit. |
 | `src/renderer/utils/value-utils.js` | 2026-11-19, 2026-12-04 | Set default `window.fontFamily` to `'EraPixel'` and added `window.shell: 'modern'`. |
 | `src/renderer/components/text-block.vue` | 2026-11-23, 2026-12-04, 2026-12-06 | Replaced inline `cursor: 'help'` with `data-tooltip-only="true"`, inherited `lineHeight`, and passed through `span.textDecoration` for strikethrough styling. |
 | `src/renderer/components/config-dialog.vue` | 2026-11-19 ~ 2026-12-04 | Added classic/modern shell selector, "指针与特效" cursor preferences tab, and `data-tooltip-only` markers. |
@@ -30,7 +30,7 @@
 ## 2. Added Files (Licensed under GPL-2.0-only)
 
 - `scripts/pack-asar.cjs`: Standalone reproducible script to build and pack `dist_electron/app.asar`.
-- `src/era/hot-updater.js`, `src/era/hot-updater.test.js`: Per-file SHA-256 diff hot-updater with mirror fallback, progress percentage reporting, and deferred Windows `app.asar` cold-swapper.
+- `src/era/hot-updater.js`, `src/era/hot-updater.test.js`: Per-file SHA-256 diff hot-updater with mirror fallback, progress percentage reporting, `original-fs` / `process.noAsar` raw `.asar` archive reading (fixing packaged Electron `ENOENT`), `app.asar.download` staging filename, and `$asarSwapped` rollback guard in the deferred Windows cold-swapper (`v5.0.0-maou.5`).
 - `src/renderer/shell/*`: `ModernShell.vue`, `shell-store.js`, `shell-assets.js`, `shell-motion.scss`, `StorySidebar.vue`, `BacklogDrawer.vue`, `InspectModal.vue`, `GaugeBar.vue`, `BannerParticles.vue`, `SubpageHeaderBar.vue`, `paging-utils.js`, `TimeCostIcon.vue`, `LedgerStage.vue` (`v5.0.0-maou.4`), 23 other game stage components, and 4 Vitest suites.
 - `src/renderer/styles/maou-cursor.css`, `src/renderer/utils/maou-cursor-controller.js`, `src/renderer/utils/maou-cursor-controller.test.js`, `src/assets/cursors/*.svg`: Custom cursor visuals and trail/ripple effects.
 - `src/assets/shell/*`: WebP banners, icons, and `asset-manifest.json` compiled into `app.asar`.

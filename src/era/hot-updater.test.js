@@ -13,10 +13,13 @@ const os = require('os');
 const { join } = require('path');
 
 const {
+  buildWindowsSwapScript,
   computeUpdatePlan,
   createHotUpdater,
   isSafeRelativePath,
   sha256Buffer,
+  sha256File,
+  withNoAsar,
 } = require('@/era/hot-updater');
 
 function writeGameFile(root, rel, content) {
@@ -303,5 +306,41 @@ describe('hot-updater', () => {
       versionName: '1.2.3',
       hasEngineUpdate: true,
     });
+    expect(existsSync(join(gameDir, '.hotupdate-staging'))).toBe(false);
+  });
+
+  it('toggles process.noAsar cleanly via withNoAsar and hashes .asar-named files', () => {
+    const prev = process.noAsar;
+    process.noAsar = false;
+    try {
+      const seenInside = withNoAsar(() => process.noAsar);
+      expect(seenInside).toBe(true);
+      expect(process.noAsar).toBe(false);
+
+      expect(() =>
+        withNoAsar(() => {
+          throw new Error('boom');
+        }),
+      ).toThrow('boom');
+      expect(process.noAsar).toBe(false);
+
+      const asarFile = join(resDir, 'sample.asar');
+      const payload = Buffer.from('asar-archive-bytes');
+      writeFileSync(asarFile, payload);
+      expect(sha256File(asarFile)).toBe(sha256Buffer(payload));
+    } finally {
+      process.noAsar = prev;
+    }
+  });
+
+  it('guards deferred moves and state updates behind $asarSwapped in Windows swap script', () => {
+    const script = buildWindowsSwapScript();
+    expect(script).toContain('$asarSwapped');
+    expect(script).toContain('swap-error.log');
+    expect(script).toContain('if ($asarSwapped) {');
+    const guardIdx = script.indexOf('if ($asarSwapped) {');
+    const movesIdx = script.indexOf('foreach ($mv in $plan.moves)');
+    expect(guardIdx).toBeGreaterThan(-1);
+    expect(movesIdx).toBeGreaterThan(guardIdx);
   });
 });

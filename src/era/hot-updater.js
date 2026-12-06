@@ -24,6 +24,49 @@ const {
 const os = require('os');
 const { dirname, join, resolve } = require('path');
 
+let cachedOriginalFs = undefined;
+
+function getOriginalFs() {
+  if (cachedOriginalFs !== undefined) return cachedOriginalFs;
+  try {
+    // eslint-disable-next-line no-undef
+    const runtimeRequire =
+      typeof __non_webpack_require__ === 'function'
+        ? __non_webpack_require__
+        : require;
+    cachedOriginalFs = runtimeRequire('original-fs');
+  } catch {
+    cachedOriginalFs = null;
+  }
+  return cachedOriginalFs;
+}
+
+function withNoAsar(fn) {
+  const prev = process.noAsar;
+  process.noAsar = true;
+  try {
+    return fn();
+  } finally {
+    process.noAsar = prev;
+  }
+}
+
+function rawReadFileSync(filePath) {
+  const ofs = getOriginalFs();
+  if (ofs && typeof ofs.readFileSync === 'function') {
+    return ofs.readFileSync(filePath);
+  }
+  return withNoAsar(() => readFileSync(filePath));
+}
+
+function rawExistsSync(filePath) {
+  const ofs = getOriginalFs();
+  if (ofs && typeof ofs.existsSync === 'function') {
+    return ofs.existsSync(filePath);
+  }
+  return withNoAsar(() => existsSync(filePath));
+}
+
 const TRACKED_DIRS = ['ere', 'yml', 'res'];
 const TRACKED_ROOT_FILES = ['hot-update.json'];
 const PROTECTED_TOP_LEVEL = new Set([
@@ -39,7 +82,7 @@ function sha256Buffer(buf) {
 }
 
 function sha256File(filePath) {
-  return sha256Buffer(readFileSync(filePath));
+  return sha256Buffer(rawReadFileSync(filePath));
 }
 
 function toPosixRel(rel) {
@@ -398,35 +441,45 @@ function buildWindowsSwapScript() {
     '}',
     'if (-not (Test-Path -LiteralPath $PlanPath)) { exit 0 }',
     '$plan = Get-Content -LiteralPath $PlanPath -Raw -Encoding UTF8 | ConvertFrom-Json',
+    '$asarSwapped = $true',
     'if ($plan.appAsarNew -and $plan.appAsarTarget -and (Test-Path -LiteralPath $plan.appAsarNew)) {',
-    '  for ($r = 0; $r -lt 20; $r++) {',
+    '  $asarSwapped = $false',
+    '  $lastErr = ""',
+    '  for ($r = 0; $r -lt 40; $r++) {',
     '    try {',
     '      Move-Item -LiteralPath $plan.appAsarNew -Destination $plan.appAsarTarget -Force',
+    '      $asarSwapped = $true',
     '      break',
     '    } catch {',
+    '      $lastErr = $_.Exception.Message',
     '      Start-Sleep -Milliseconds 250',
     '    }',
     '  }',
     '}',
-    'foreach ($mv in $plan.moves) {',
-    '  if (Test-Path -LiteralPath $mv.src) {',
-    '    $destDir = Split-Path -Parent $mv.dest',
-    '    if ($destDir -and -not (Test-Path -LiteralPath $destDir)) {',
-    '      New-Item -ItemType Directory -Force -Path $destDir | Out-Null',
+    'if ($asarSwapped) {',
+    '  foreach ($mv in $plan.moves) {',
+    '    if (Test-Path -LiteralPath $mv.src) {',
+    '      $destDir = Split-Path -Parent $mv.dest',
+    '      if ($destDir -and -not (Test-Path -LiteralPath $destDir)) {',
+    '        New-Item -ItemType Directory -Force -Path $destDir | Out-Null',
+    '      }',
+    '      Move-Item -LiteralPath $mv.src -Destination $mv.dest -Force',
     '    }',
-    '    Move-Item -LiteralPath $mv.src -Destination $mv.dest -Force',
     '  }',
-    '}',
-    'foreach ($del in $plan.deletions) {',
-    '  if (Test-Path -LiteralPath $del) {',
-    '    Remove-Item -LiteralPath $del -Force -ErrorAction SilentlyContinue',
+    '  foreach ($del in $plan.deletions) {',
+    '    if (Test-Path -LiteralPath $del) {',
+    '      Remove-Item -LiteralPath $del -Force -ErrorAction SilentlyContinue',
+    '    }',
     '  }',
-    '}',
-    'if ($plan.stateFile -and $plan.stateJson) {',
-    '  [System.IO.File]::WriteAllText($plan.stateFile, $plan.stateJson, [System.Text.UTF8Encoding]::new($false))',
-    '}',
-    'if ($plan.pendingDir -and (Test-Path -LiteralPath $plan.pendingDir)) {',
-    '  Remove-Item -LiteralPath $plan.pendingDir -Recurse -Force -ErrorAction SilentlyContinue',
+    '  if ($plan.stateFile -and $plan.stateJson) {',
+    '    [System.IO.File]::WriteAllText($plan.stateFile, $plan.stateJson, [System.Text.UTF8Encoding]::new($false))',
+    '  }',
+    '  if ($plan.pendingDir -and (Test-Path -LiteralPath $plan.pendingDir)) {',
+    '    Remove-Item -LiteralPath $plan.pendingDir -Recurse -Force -ErrorAction SilentlyContinue',
+    '  }',
+    '} else {',
+    '  $errLog = Join-Path (Split-Path -Parent $PlanPath) "swap-error.log"',
+    '  [System.IO.File]::WriteAllText($errLog, "Failed to replace $($plan.appAsarTarget) after 40 attempts: $lastErr", [System.Text.UTF8Encoding]::new($false))',
     '}',
     'if ($Relaunch -eq 1 -and $ExePath -and (Test-Path -LiteralPath $ExePath)) {',
     '  if ($WorkDir -and (Test-Path -LiteralPath $WorkDir)) {',
@@ -449,7 +502,7 @@ function createHotUpdater(opts = {}) {
   const appAsarPath = opts.appAsarPath || '';
   const isPackagedAsar =
     opts.isPackagedAsar ??
-    Boolean(appAsarPath && appAsarPath.toLowerCase().endsWith('.asar') && existsSync(appAsarPath));
+    Boolean(appAsarPath && appAsarPath.toLowerCase().endsWith('.asar') && rawExistsSync(appAsarPath));
   const quitApp = opts.quitApp || (() => {});
   const manifestTimeoutMs = opts.manifestTimeoutMs ?? 8000;
   const fileTimeoutMs = opts.fileTimeoutMs ?? 60000;
@@ -513,6 +566,9 @@ function createHotUpdater(opts = {}) {
       localAsarSha256,
       isPackagedAsar: canSwapAsar,
     });
+    logger.info?.(
+      `[hot-updater] plan status=${plan.status} local=${localVersion} remote=${manifest?.version || 0} downloads=${plan.downloads.length} deletions=${plan.deletions.length} swapAsar=${plan.needsEngineSwap}`,
+    );
 
     if (plan.status === 'up-to-date') {
       if (manual) {
@@ -625,7 +681,7 @@ function createHotUpdater(opts = {}) {
             emitProgress(false);
           },
         });
-        stagedAsarPath = join(stagingDir, 'app.asar');
+        stagedAsarPath = join(stagingDir, 'app.asar.download');
         writeFileSync(stagedAsarPath, asarBuf);
         completedFiles += 1;
       }
@@ -819,7 +875,10 @@ module.exports = {
   isDevWorkspace,
   isSafeRelativePath,
   loadHotUpdateConfig,
+  rawExistsSync,
+  rawReadFileSync,
   scanLocalTrackedFiles,
   sha256Buffer,
   sha256File,
+  withNoAsar,
 };
