@@ -425,72 +425,247 @@ function canWriteDirectory(dirPath) {
   }
 }
 
-function buildWindowsSwapScript() {
-  return [
+function buildWindowsSwapScript(embeddedConfig = null) {
+  const lines = [
     'param(',
-    '  [Parameter(Mandatory=$true)][int]$ParentPid,',
-    '  [Parameter(Mandatory=$true)][string]$PlanPath,',
+    '  [int]$ParentPid = 0,',
+    '  [string]$PlanPath = "",',
     '  [string]$ExePath = "",',
     '  [string]$WorkDir = "",',
     '  [int]$Relaunch = 0',
     ')',
     '$ErrorActionPreference = "Stop"',
-    'for ($i = 0; $i -lt 100; $i++) {',
-    '  if (-not (Get-Process -Id $ParentPid -ErrorAction SilentlyContinue)) { break }',
-    '  Start-Sleep -Milliseconds 150',
-    '}',
-    'if (-not (Test-Path -LiteralPath $PlanPath)) { exit 0 }',
-    '$plan = Get-Content -LiteralPath $PlanPath -Raw -Encoding UTF8 | ConvertFrom-Json',
-    '$asarSwapped = $true',
-    'if ($plan.appAsarNew -and $plan.appAsarTarget -and (Test-Path -LiteralPath $plan.appAsarNew)) {',
-    '  $asarSwapped = $false',
-    '  $lastErr = ""',
-    '  for ($r = 0; $r -lt 40; $r++) {',
-    '    try {',
-    '      Move-Item -LiteralPath $plan.appAsarNew -Destination $plan.appAsarTarget -Force',
-    '      $asarSwapped = $true',
-    '      break',
-    '    } catch {',
-    '      $lastErr = $_.Exception.Message',
-    '      Start-Sleep -Milliseconds 250',
+  ];
+
+  if (embeddedConfig && typeof embeddedConfig === 'object') {
+    const cfgB64 = Buffer.from(
+      JSON.stringify({
+        parentPid: Number(embeddedConfig.parentPid || 0),
+        planPath: String(embeddedConfig.planPath || ''),
+        exePath: String(embeddedConfig.exePath || ''),
+        workDir: String(embeddedConfig.workDir || ''),
+        relaunch: embeddedConfig.relaunch ? 1 : 0,
+      }),
+      'utf8',
+    ).toString('base64');
+    lines.push(
+      `$__cfgB64 = "${cfgB64}"`,
+      '$__cfg = [System.Text.Encoding]::UTF8.GetString([Convert]::FromBase64String($__cfgB64)) | ConvertFrom-Json',
+      'if ($ParentPid -le 0 -and $__cfg.parentPid) { $ParentPid = [int]$__cfg.parentPid }',
+      'if (-not $PlanPath -and $__cfg.planPath) { $PlanPath = [string]$__cfg.planPath }',
+      'if (-not $ExePath -and $__cfg.exePath) { $ExePath = [string]$__cfg.exePath }',
+      'if (-not $WorkDir -and $__cfg.workDir) { $WorkDir = [string]$__cfg.workDir }',
+      'if ($Relaunch -eq 0 -and $__cfg.relaunch) { $Relaunch = 1 }',
+    );
+  }
+
+  lines.push(
+    'try {',
+    '  if ($ParentPid -gt 0) {',
+    '    for ($i = 0; $i -lt 100; $i++) {',
+    '      if (-not (Get-Process -Id $ParentPid -ErrorAction SilentlyContinue)) { break }',
+    '      Start-Sleep -Milliseconds 150',
     '    }',
+    '    Start-Sleep -Milliseconds 200',
     '  }',
-    '}',
-    'if ($asarSwapped) {',
-    '  foreach ($mv in $plan.moves) {',
-    '    if (Test-Path -LiteralPath $mv.src) {',
-    '      $destDir = Split-Path -Parent $mv.dest',
-    '      if ($destDir -and -not (Test-Path -LiteralPath $destDir)) {',
-    '        New-Item -ItemType Directory -Force -Path $destDir | Out-Null',
+    '  if (-not $PlanPath -or -not (Test-Path -LiteralPath $PlanPath)) { exit 0 }',
+    '  $plan = Get-Content -LiteralPath $PlanPath -Raw -Encoding UTF8 | ConvertFrom-Json',
+    '  $asarSwapped = $true',
+    '  if ($plan.appAsarNew -and $plan.appAsarTarget -and (Test-Path -LiteralPath $plan.appAsarNew)) {',
+    '    $asarSwapped = $false',
+    '    $lastErr = ""',
+    '    for ($r = 0; $r -lt 40; $r++) {',
+    '      try {',
+    '        Move-Item -LiteralPath $plan.appAsarNew -Destination $plan.appAsarTarget -Force',
+    '        $asarSwapped = $true',
+    '        break',
+    '      } catch {',
+    '        $lastErr = $_.Exception.Message',
+    '        Start-Sleep -Milliseconds 250',
     '      }',
-    '      Move-Item -LiteralPath $mv.src -Destination $mv.dest -Force',
     '    }',
     '  }',
-    '  foreach ($del in $plan.deletions) {',
-    '    if (Test-Path -LiteralPath $del) {',
-    '      Remove-Item -LiteralPath $del -Force -ErrorAction SilentlyContinue',
+    '  if ($asarSwapped) {',
+    '    foreach ($mv in $plan.moves) {',
+    '      if (Test-Path -LiteralPath $mv.src) {',
+    '        $destDir = Split-Path -Parent $mv.dest',
+    '        if ($destDir -and -not (Test-Path -LiteralPath $destDir)) {',
+    '          New-Item -ItemType Directory -Force -Path $destDir | Out-Null',
+    '        }',
+    '        $moved = $false',
+    '        $mvErr = ""',
+    '        for ($m = 0; $m -lt 10; $m++) {',
+    '          try {',
+    '            Move-Item -LiteralPath $mv.src -Destination $mv.dest -Force',
+    '            $moved = $true',
+    '            break',
+    '          } catch {',
+    '            $mvErr = $_.Exception.Message',
+    '            Start-Sleep -Milliseconds 150',
+    '          }',
+    '        }',
+    '        if (-not $moved) {',
+    '          throw "Failed to move $($mv.src) -> $($mv.dest): $mvErr"',
+    '        }',
+    '      }',
     '    }',
-    '  }',
-    '  if ($plan.stateFile -and $plan.stateJson) {',
-    '    [System.IO.File]::WriteAllText($plan.stateFile, $plan.stateJson, [System.Text.UTF8Encoding]::new($false))',
-    '  }',
-    '  if ($plan.pendingDir -and (Test-Path -LiteralPath $plan.pendingDir)) {',
-    '    Remove-Item -LiteralPath $plan.pendingDir -Recurse -Force -ErrorAction SilentlyContinue',
-    '  }',
-    '} else {',
-    '  $errLog = Join-Path (Split-Path -Parent $PlanPath) "swap-error.log"',
-    '  [System.IO.File]::WriteAllText($errLog, "Failed to replace $($plan.appAsarTarget) after 40 attempts: $lastErr", [System.Text.UTF8Encoding]::new($false))',
-    '}',
-    'if ($Relaunch -eq 1 -and $ExePath -and (Test-Path -LiteralPath $ExePath)) {',
-    '  if ($WorkDir -and (Test-Path -LiteralPath $WorkDir)) {',
-    '    Start-Process -FilePath $ExePath -WorkingDirectory $WorkDir',
+    '    foreach ($del in $plan.deletions) {',
+    '      if (Test-Path -LiteralPath $del) {',
+    '        Remove-Item -LiteralPath $del -Force -ErrorAction SilentlyContinue',
+    '      }',
+    '    }',
+    '    if ($plan.stateFile -and $plan.stateJson) {',
+    '      [System.IO.File]::WriteAllText($plan.stateFile, $plan.stateJson, [System.Text.UTF8Encoding]::new($false))',
+    '    }',
+    '    if ($plan.pendingDir -and (Test-Path -LiteralPath $plan.pendingDir)) {',
+    '      Remove-Item -LiteralPath $plan.pendingDir -Recurse -Force -ErrorAction SilentlyContinue',
+    '    }',
     '  } else {',
-    '    Start-Process -FilePath $ExePath',
+    '    $errLog = Join-Path (Split-Path -Parent $PlanPath) "swap-error.log"',
+    '    [System.IO.File]::WriteAllText($errLog, "Failed to replace $($plan.appAsarTarget) after 40 attempts: $lastErr", [System.Text.UTF8Encoding]::new($false))',
     '  }',
+    '  if ($Relaunch -eq 1 -and $ExePath -and (Test-Path -LiteralPath $ExePath)) {',
+    '    $psi = New-Object System.Diagnostics.ProcessStartInfo',
+    '    $psi.FileName = $ExePath',
+    '    $psi.UseShellExecute = $true',
+    '    if ($WorkDir -and (Test-Path -LiteralPath $WorkDir)) {',
+    '      $psi.WorkingDirectory = $WorkDir',
+    '    }',
+    '    [System.Diagnostics.Process]::Start($psi) | Out-Null',
+    '  }',
+    '} catch {',
+    '  $errDir = if ($PlanPath) { Split-Path -Parent $PlanPath } else { $env:TEMP }',
+    '  if ($errDir -and (Test-Path -LiteralPath $errDir)) {',
+    '    $errLog = Join-Path $errDir "swap-error.log"',
+    '  } else {',
+    '    $errLog = Join-Path $env:TEMP "maou-hotupdate-swap-error.log"',
+    '  }',
+    '  [System.IO.File]::WriteAllText($errLog, "Deferred swap exception: $($_.Exception.Message)", [System.Text.UTF8Encoding]::new($false))',
+    '} finally {',
+    '  Remove-Item -LiteralPath $PSCommandPath -Force -ErrorAction SilentlyContinue',
     '}',
-    'Remove-Item -LiteralPath $PSCommandPath -Force -ErrorAction SilentlyContinue',
     '',
-  ].join('\r\n');
+  );
+
+  return lines.join('\r\n');
+}
+
+function buildWindowsSwapSpawnSpec(scriptPath) {
+  const sysRoot = process.env.SystemRoot || 'C:\\Windows';
+  const comspec =
+    process.env.ComSpec || join(sysRoot, 'System32', 'cmd.exe');
+  const psExe = join(
+    sysRoot,
+    'System32',
+    'WindowsPowerShell',
+    'v1.0',
+    'powershell.exe',
+  );
+  const scriptPathB64 = Buffer.from(String(scriptPath), 'utf8').toString(
+    'base64',
+  );
+  const bootstrapPs = `& ([System.Text.Encoding]::UTF8.GetString([Convert]::FromBase64String('${scriptPathB64}')))`;
+  const encodedCmd = Buffer.from(bootstrapPs, 'utf16le').toString('base64');
+
+  return {
+    command: comspec,
+    args: [
+      '/d',
+      '/c',
+      psExe,
+      '-NoProfile',
+      '-NonInteractive',
+      '-ExecutionPolicy',
+      'Bypass',
+      '-WindowStyle',
+      'Hidden',
+      '-EncodedCommand',
+      encodedCmd,
+    ],
+    options: {
+      cwd: os.tmpdir(),
+      detached: true,
+      stdio: 'ignore',
+      windowsHide: true,
+    },
+  };
+}
+
+function inspectPendingDeferredPlan(
+  resolvedGamePath,
+  {
+    localAsarSha256 = '',
+    remoteVersion = 0,
+    remotePatchRev = 0,
+    remoteAsarSha256 = '',
+    logger = null,
+  } = {},
+) {
+  const pendingDir = join(resolvedGamePath, '.hotupdate-pending');
+  if (!existsSync(pendingDir)) return null;
+
+  const errLogPath = join(pendingDir, 'swap-error.log');
+  if (existsSync(errLogPath)) {
+    try {
+      const errText = readFileSync(errLogPath, 'utf8').trim();
+      if (errText) {
+        logger?.warn?.('[hot-updater] previous swap error:', errText);
+      }
+    } catch {
+      // Ignore unreadable swap-error.log
+    }
+  }
+
+  const planPath = join(pendingDir, 'plan.json');
+  if (!existsSync(planPath)) return null;
+
+  let parsed = null;
+  try {
+    parsed = JSON.parse(readFileSync(planPath, 'utf8'));
+  } catch {
+    return null;
+  }
+  if (!parsed || typeof parsed !== 'object') return null;
+
+  const planAsarSha = String(parsed.targetAsarSha256 || '').toLowerCase();
+  const normalizedLocalSha = String(localAsarSha256 || '').toLowerCase();
+  if (planAsarSha && normalizedLocalSha && planAsarSha === normalizedLocalSha) {
+    rmSync(pendingDir, { force: true, recursive: true });
+    if (parsed.appAsarNew && rawExistsSync(parsed.appAsarNew)) {
+      withNoAsar(() => rmSync(parsed.appAsarNew, { force: true }));
+    }
+    return null;
+  }
+
+  const normalizedRemoteSha = String(remoteAsarSha256 || '').toLowerCase();
+  if (
+    Number(parsed.version) !== Number(remoteVersion) ||
+    Number(parsed.patchRev || 0) !== Number(remotePatchRev || 0) ||
+    !planAsarSha ||
+    !normalizedRemoteSha ||
+    planAsarSha !== normalizedRemoteSha
+  ) {
+    return null;
+  }
+
+  if (!parsed.appAsarNew || !rawExistsSync(parsed.appAsarNew)) {
+    return null;
+  }
+  if (sha256File(parsed.appAsarNew) !== normalizedRemoteSha) {
+    return null;
+  }
+
+  const moves = Array.isArray(parsed.moves) ? parsed.moves : [];
+  if (!moves.every((mv) => mv?.src && existsSync(mv.src))) {
+    return null;
+  }
+
+  const deletions = Array.isArray(parsed.deletions) ? parsed.deletions : [];
+  return {
+    planPath,
+    versionName: String(parsed.versionName || remoteVersion),
+    changedCount: moves.length + deletions.length + 1,
+  };
 }
 
 function createHotUpdater(opts = {}) {
@@ -511,6 +686,8 @@ function createHotUpdater(opts = {}) {
   const checkedThisSession = new Set();
   let inFlightPromise = null;
   let deferredPlanPath = null;
+  let deferredVersionName = '';
+  let deferredChangedCount = 0;
   let deferredLaunched = false;
 
   async function fetchManifest(manifestUrls) {
@@ -535,6 +712,17 @@ function createHotUpdater(opts = {}) {
   async function runCheckAndDownload({ gamePath, meta, manual = false }) {
     if (!gamePath || !fetchImpl) {
       return { status: 'skipped', reason: 'missing-args' };
+    }
+    if (deferredPlanPath && existsSync(deferredPlanPath)) {
+      const result = {
+        status: 'ready-restart',
+        versionName: deferredVersionName,
+        changedCount: deferredChangedCount,
+        hasEngineUpdate: true,
+        planPath: deferredPlanPath,
+      };
+      onStatus({ stage: 'ready-restart', ...result });
+      return result;
     }
     const config = loadHotUpdateConfig(gamePath);
     if (!config) {
@@ -588,6 +776,33 @@ function createHotUpdater(opts = {}) {
         releasePage: plan.releasePage || config.releasePage || '',
       });
       return plan;
+    }
+
+    if (plan.needsEngineSwap) {
+      const reused = inspectPendingDeferredPlan(resolvedGamePath, {
+        localAsarSha256,
+        remoteVersion: plan.version,
+        remotePatchRev: plan.patchRev,
+        remoteAsarSha256: plan.engineAsar?.sha256 || '',
+        logger,
+      });
+      if (reused) {
+        deferredPlanPath = reused.planPath;
+        deferredVersionName = reused.versionName;
+        deferredChangedCount = reused.changedCount;
+        const result = {
+          status: 'ready-restart',
+          versionName: reused.versionName,
+          changedCount: reused.changedCount,
+          hasEngineUpdate: true,
+          planPath: reused.planPath,
+        };
+        logger.info?.(
+          `[hot-updater] reusing existing pending plan for ${reused.versionName}`,
+        );
+        onStatus({ stage: 'ready-restart', ...result });
+        return result;
+      }
     }
 
     const totalFiles = plan.downloads.length + (plan.needsEngineSwap ? 1 : 0);
@@ -755,6 +970,12 @@ function createHotUpdater(opts = {}) {
         planPath,
         JSON.stringify(
           {
+            version: plan.version,
+            patchRev: plan.patchRev,
+            versionName: plan.versionName,
+            targetAsarSha256: String(
+              plan.engineAsar?.sha256 || '',
+            ).toLowerCase(),
             appAsarNew,
             appAsarTarget: appAsarPath,
             pendingDir,
@@ -770,6 +991,9 @@ function createHotUpdater(opts = {}) {
       );
       rmSync(stagingDir, { force: true, recursive: true });
       deferredPlanPath = planPath;
+      deferredVersionName = plan.versionName;
+      deferredChangedCount =
+        plan.downloads.length + plan.deletions.length + 1;
 
       const result = {
         status: 'ready-restart',
@@ -821,33 +1045,24 @@ function createHotUpdater(opts = {}) {
     }
     deferredLaunched = true;
     const scriptPath = join(os.tmpdir(), `maou-hotupdate-swap-${appPid}.ps1`);
-    writeFileSync(scriptPath, buildWindowsSwapScript(), 'utf8');
-    const child = spawn(
-      'powershell.exe',
-      [
-        '-NoProfile',
-        '-ExecutionPolicy',
-        'Bypass',
-        '-WindowStyle',
-        'Hidden',
-        '-File',
-        scriptPath,
-        '-ParentPid',
-        String(appPid),
-        '-PlanPath',
-        deferredPlanPath,
-        '-ExePath',
-        exePath,
-        '-WorkDir',
-        dirname(exePath),
-        '-Relaunch',
-        relaunch ? '1' : '0',
-      ],
-      {
-        detached: true,
-        stdio: 'ignore',
-        windowsHide: true,
-      },
+    const scriptContent = buildWindowsSwapScript({
+      parentPid: appPid,
+      planPath: deferredPlanPath,
+      exePath,
+      workDir: dirname(exePath),
+      relaunch: Boolean(relaunch),
+    });
+    writeFileSync(scriptPath, scriptContent, 'utf8');
+    const spec = buildWindowsSwapSpawnSpec(scriptPath);
+    const child = spawn(spec.command, spec.args, spec.options);
+    child.on('error', (err) => {
+      logger.warn?.(
+        '[hot-updater] failed to launch deferred swap helper:',
+        err?.message || err,
+      );
+    });
+    logger.info?.(
+      `[hot-updater] launched deferred swap helper pid=${child.pid || 'unknown'} relaunch=${Boolean(relaunch)}`,
     );
     child.unref();
     return true;
@@ -868,10 +1083,12 @@ function createHotUpdater(opts = {}) {
 
 module.exports = {
   buildWindowsSwapScript,
+  buildWindowsSwapSpawnSpec,
   computeUpdatePlan,
   createHotUpdater,
   encodeUrlPath,
   hasHotUpdateConfig,
+  inspectPendingDeferredPlan,
   isDevWorkspace,
   isSafeRelativePath,
   loadHotUpdateConfig,

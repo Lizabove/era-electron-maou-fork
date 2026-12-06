@@ -1,6 +1,7 @@
 // Added by Lizabove (2026-12-04) — GPL-2.0-only unit tests for src/era/hot-updater.js
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
+const { spawn } = require('child_process');
 const {
   existsSync,
   mkdirSync,
@@ -14,8 +15,10 @@ const { join } = require('path');
 
 const {
   buildWindowsSwapScript,
+  buildWindowsSwapSpawnSpec,
   computeUpdatePlan,
   createHotUpdater,
+  inspectPendingDeferredPlan,
   isSafeRelativePath,
   sha256Buffer,
   sha256File,
@@ -343,4 +346,218 @@ describe('hot-updater', () => {
     expect(guardIdx).toBeGreaterThan(-1);
     expect(movesIdx).toBeGreaterThan(guardIdx);
   });
+
+  it('builds a pure-ASCII cmd.exe -> powershell -EncodedCommand spawn spec for special-char paths', () => {
+    const ps1Path = join(
+      tmpRoot,
+      '中文 & (目录) [brackets]',
+      'maou-hotupdate-swap-123.ps1',
+    );
+    const spec = buildWindowsSwapSpawnSpec(ps1Path);
+    expect(spec.command.toLowerCase()).toContain('cmd.exe');
+    expect(spec.args[0]).toBe('/d');
+    expect(spec.args[1]).toBe('/c');
+    expect(spec.args).toContain('-EncodedCommand');
+    expect(spec.options).toMatchObject({
+      cwd: os.tmpdir(),
+      detached: true,
+      stdio: 'ignore',
+      windowsHide: true,
+    });
+    for (const arg of spec.args) {
+      expect(/^[\x20-\x7e]+$/.test(arg)).toBe(true);
+    }
+  });
+
+  it('embeds Base64 JSON config and top-level try/catch/finally error logging in swap script', () => {
+    const script = buildWindowsSwapScript({
+      parentPid: 99999,
+      planPath: 'C:\\测试 & [1]\\plan.json',
+      exePath: 'C:\\测试 & [1]\\ERA-Electron.exe',
+      workDir: 'C:\\测试 & [1]',
+      relaunch: true,
+    });
+    expect(script).toContain('$__cfgB64 = "');
+    expect(script).toContain('ConvertFrom-Json');
+    expect(script).toContain('System.Diagnostics.ProcessStartInfo');
+    expect(script).not.toContain('Start-Process');
+    expect(script).toContain('try {');
+    expect(script).toContain('} catch {');
+    expect(script).toContain('} finally {');
+    expect(script).toContain('swap-error.log');
+  });
+
+  it('reuses valid pending deferred plan without re-downloading and cleans stale pending after swap', async () => {
+    const cfgMeta = writeGameFile(
+      gameDir,
+      'hot-update.json',
+      JSON.stringify({ manifestUrls: ['https://m.invalid/manifest.json'] }),
+    );
+    const oldAsar = Buffer.from('old-asar');
+    const newAsar = Buffer.from('new-asar-v2');
+    const newAsarSha = sha256Buffer(newAsar);
+    const appAsarPath = join(resDir, 'app.asar');
+    writeFileSync(appAsarPath, oldAsar);
+
+    const scriptBuf = Buffer.from('new-script-v2');
+    const pendingDir = join(gameDir, '.hotupdate-pending');
+    const stagedScript = join(pendingDir, 'game/ere/main.js');
+    mkdirSync(join(stagedScript, '..'), { recursive: true });
+    writeFileSync(stagedScript, scriptBuf);
+    const appAsarNewPath = join(resDir, 'app.asar.new');
+    writeFileSync(appAsarNewPath, newAsar);
+    const planPath = join(pendingDir, 'plan.json');
+    writeFileSync(
+      planPath,
+      JSON.stringify({
+        version: 1002003,
+        patchRev: 2,
+        versionName: '1.2.3',
+        targetAsarSha256: newAsarSha,
+        appAsarNew: appAsarNewPath,
+        appAsarTarget: appAsarPath,
+        pendingDir,
+        moves: [{ src: stagedScript, dest: join(gameDir, 'ere/main.js') }],
+        deletions: [],
+        stateFile: join(gameDir, '.hotupdate-state.json'),
+        stateJson: '{"version":1002003}',
+      }),
+      'utf8',
+    );
+    writeGameFile(gameDir, 'ere/main.js', 'old-script');
+
+    const manifest = {
+      version: 1002003,
+      patchRev: 2,
+      versionName: '1.2.3',
+      fileBaseUrls: ['https://cdn.invalid/game'],
+      engineAsar: {
+        sha256: newAsarSha,
+        size: newAsar.length,
+        urls: ['https://cdn.invalid/app.asar'],
+      },
+      files: {
+        'hot-update.json': cfgMeta,
+        'ere/main.js': {
+          sha256: sha256Buffer(scriptBuf),
+          size: scriptBuf.length,
+        },
+      },
+    };
+
+    const fetchImpl = vi.fn(async (url) => {
+      if (url.includes('manifest.json')) {
+        return new Response(JSON.stringify(manifest), { status: 200 });
+      }
+      throw new Error(`Unexpected file download URL: ${url}`);
+    });
+
+    const updater = createHotUpdater({
+      fetchImpl,
+      appAsarPath,
+      isPackagedAsar: true,
+      logger: { info: vi.fn(), warn: vi.fn() },
+    });
+
+    const res = await updater.checkAndDownload({
+      gamePath: gameDir,
+      meta: { version: 1002002 },
+    });
+    expect(res.status).toBe('ready-restart');
+    expect(fetchImpl).toHaveBeenCalledTimes(1);
+
+    // Calling again should immediately return ready-restart without hitting fetchImpl
+    const res2 = await updater.checkAndDownload({
+      gamePath: gameDir,
+      meta: { version: 1002002 },
+      manual: true,
+    });
+    expect(res2.status).toBe('ready-restart');
+    expect(fetchImpl).toHaveBeenCalledTimes(1);
+
+    // Once app.asar matches targetAsarSha256, inspectPendingDeferredPlan cleans up stale pending dir & app.asar.new
+    const cleaned = inspectPendingDeferredPlan(gameDir, {
+      localAsarSha256: newAsarSha,
+      remoteVersion: 1002004,
+      remotePatchRev: 0,
+      remoteAsarSha256: 'other',
+    });
+    expect(cleaned).toBeNull();
+    expect(existsSync(pendingDir)).toBe(false);
+    expect(existsSync(appAsarNewPath)).toBe(false);
+  });
+
+  if (process.platform === 'win32') {
+    it('executes detached Windows swap script end-to-end inside a special-char path', async () => {
+      const specialRoot = join(tmpRoot, '测试 & [brackets] 路径');
+      const spGame = join(specialRoot, 'game');
+      const spRes = join(specialRoot, 'resources');
+      const spPending = join(spGame, '.hotupdate-pending');
+      mkdirSync(join(spPending, 'game/ere'), { recursive: true });
+      mkdirSync(spRes, { recursive: true });
+
+      const appAsar = join(spRes, 'app.asar');
+      const appAsarNew = join(spRes, 'app.asar.new');
+      writeFileSync(appAsar, 'old-asar');
+      writeFileSync(appAsarNew, 'new-asar-swapped');
+
+      const moveSrc = join(spPending, 'game/ere/target.js');
+      const moveDest = join(spGame, 'ere/target.js');
+      mkdirSync(join(moveDest, '..'), { recursive: true });
+      writeFileSync(moveSrc, '// NEW');
+      writeFileSync(moveDest, '// OLD');
+
+      const obsolete = join(spGame, 'ere/obsolete.js');
+      writeFileSync(obsolete, 'bye');
+
+      const stateFile = join(spGame, '.hotupdate-state.json');
+      const planPath = join(spPending, 'plan.json');
+      writeFileSync(
+        planPath,
+        JSON.stringify({
+          appAsarNew,
+          appAsarTarget: appAsar,
+          pendingDir: spPending,
+          moves: [{ src: moveSrc, dest: moveDest }],
+          deletions: [obsolete],
+          stateFile,
+          stateJson: '{"version":1002005}',
+        }),
+        'utf8',
+      );
+
+      const ps1Path = join(specialRoot, 'swap & [1].ps1');
+      writeFileSync(
+        ps1Path,
+        buildWindowsSwapScript({
+          parentPid: 0,
+          planPath,
+          exePath: '',
+          workDir: specialRoot,
+          relaunch: false,
+        }),
+        'utf8',
+      );
+
+      const spec = buildWindowsSwapSpawnSpec(ps1Path);
+      const child = spawn(spec.command, spec.args, spec.options);
+      child.unref();
+
+      const deadline = Date.now() + 10000;
+      while (Date.now() < deadline) {
+        if (!existsSync(spPending) && !existsSync(appAsarNew) && !existsSync(ps1Path)) {
+          break;
+        }
+        await new Promise((r) => setTimeout(r, 150));
+      }
+
+      expect(readFileSync(appAsar, 'utf8')).toBe('new-asar-swapped');
+      expect(existsSync(appAsarNew)).toBe(false);
+      expect(readFileSync(moveDest, 'utf8')).toBe('// NEW');
+      expect(existsSync(obsolete)).toBe(false);
+      expect(readFileSync(stateFile, 'utf8')).toBe('{"version":1002005}');
+      expect(existsSync(spPending)).toBe(false);
+      expect(existsSync(ps1Path)).toBe(false);
+    }, 15000);
+  }
 });
