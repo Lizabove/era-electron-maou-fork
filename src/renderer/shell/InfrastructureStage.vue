@@ -170,6 +170,9 @@ function trigger(acc, disabled = false) {
 
 <style scoped lang="scss">
 .infra-stage {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
   display: flex;
   flex-direction: column;
   gap: 14px;
@@ -178,6 +181,7 @@ function trigger(acc, disabled = false) {
 }
 
 .inf-banner {
+  flex: none;
   position: relative;
   height: 112px;
   border-radius: 12px;
@@ -230,6 +234,7 @@ function trigger(acc, disabled = false) {
 }
 
 .inf-top-bar {
+  flex: none;
   display: flex;
   flex-wrap: wrap;
   align-items: center;

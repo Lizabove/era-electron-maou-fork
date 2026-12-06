@@ -370,6 +370,9 @@ function trigger(acc, disabled = false) {
 
 <style scoped lang="scss">
 .dungeon-stage {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
   display: flex;
   flex-direction: column;
   gap: 12px;
@@ -378,6 +381,7 @@ function trigger(acc, disabled = false) {
 }
 
 .dg-top-bar {
+  flex: none;
   display: flex;
   flex-wrap: wrap;
   align-items: center;

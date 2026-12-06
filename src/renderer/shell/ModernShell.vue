@@ -28,6 +28,7 @@ import ShopStage from '@/renderer/shell/ShopStage.vue';
 import DungeonStage from '@/renderer/shell/DungeonStage.vue';
 import InnerSanctumStage from '@/renderer/shell/InnerSanctumStage.vue';
 import InfrastructureStage from '@/renderer/shell/InfrastructureStage.vue';
+import LedgerStage from '@/renderer/shell/LedgerStage.vue';
 import SovereignTalentStage from '@/renderer/shell/SovereignTalentStage.vue';
 import TitleStage from '@/renderer/shell/TitleStage.vue';
 import AchievementStage from '@/renderer/shell/AchievementStage.vue';
@@ -314,6 +315,8 @@ const isInfrastructureActive = computed(() =>
   isSubpageChoiceActive('infrastructure'),
 );
 
+const isLedgerActive = computed(() => isSubpageChoiceActive('ledger'));
+
 const isTitleActive = computed(() => isSubpageChoiceActive('title'));
 
 const isCustomStageActive = computed(
@@ -336,6 +339,7 @@ const isCustomStageActive = computed(
     isDungeonActive.value ||
     isInnerSanctumActive.value ||
     isInfrastructureActive.value ||
+    isLedgerActive.value ||
     isTitleActive.value,
 );
 
@@ -698,7 +702,11 @@ function onPassageWheel(event) {
   if (hasActiveOverlay()) {
     return;
   }
-  if (!props.inputParam?.key || !props.inputParam?.any) {
+  if (
+    !props.inputParam?.key ||
+    !props.inputParam?.any ||
+    props.inputParam?.carouselPaused
+  ) {
     return;
   }
   if (!event || !(event.deltaY > 0)) {
@@ -805,6 +813,13 @@ function onWindowKeyDown(event) {
       return;
     }
     const k = event.key;
+    if (props.inputParam?.pauseCapable && (k === ' ' || k === 'Spacebar')) {
+      event.preventDefault();
+      if (!event.repeat) {
+        emit('value-return', '__PAUSE_TOGGLE__');
+      }
+      return;
+    }
     if (
       k === ' ' ||
       k === 'Spacebar' ||
@@ -1110,6 +1125,13 @@ onBeforeUnmount(() => {
           @trigger-action="emit('value-return', Number($event))"
         />
 
+        <LedgerStage
+          v-else-if="isLedgerActive"
+          :ledger="shellState.choices.ledger"
+          :input-enabled="Boolean(inputParam.key)"
+          @trigger-action="emit('value-return', Number($event))"
+        />
+
         <TitleStage
           v-else-if="isTitleActive"
           :title-data="shellState.choices.title"
@@ -1302,13 +1324,31 @@ onBeforeUnmount(() => {
                     请选择下方调教指令，或在底部命令行输入 [编号] 回车执行。
                   </p>
                 </div>
-                <div v-if="effectiveAny" class="continue-cue">
+                <div
+                  v-if="effectiveAny"
+                  class="continue-cue"
+                  :class="{ 'is-paused': Boolean(inputParam.carouselPaused) }"
+                >
                   <span class="cue-arrow" />
                   <span>{{
-                    inputParam.hideInput
-                      ? '自动播报中：点击战况栏/正文、滚轮向下、按空格/任意键或长按右键可快速跳过'
-                      : '点击正文、滚轮向下、按任意键或长按右键继续'
+                    inputParam.pauseCapable
+                      ? inputParam.carouselPaused
+                        ? '已暂停轮播：按空格继续播放，点击正文/回车/长按右键可快速跳过'
+                        : '自动播报中：按空格暂停，点击战况栏/正文、滚轮向下、按回车/其他键或长按右键可快速跳过'
+                      : inputParam.hideInput
+                        ? '自动播报中：点击战况栏/正文、滚轮向下、按空格/任意键或长按右键可快速跳过'
+                        : '点击正文、滚轮向下、按任意键或长按右键继续'
                   }}</span>
+                  <button
+                    v-if="inputParam.pauseCapable"
+                    type="button"
+                    class="cue-pause-btn"
+                    data-carousel-pause-btn
+                    :disabled="!inputParam.key"
+                    @click.stop="emit('value-return', '__PAUSE_TOGGLE__')"
+                  >
+                    {{ inputParam.carouselPaused ? '[空格] 继续' : '[空格] 暂停' }}
+                  </button>
                 </div>
               </div>
             </el-scrollbar>
@@ -1762,10 +1802,38 @@ onBeforeUnmount(() => {
 .continue-cue {
   display: inline-flex;
   align-items: center;
+  flex-wrap: wrap;
   gap: 8px;
   margin-top: 10px;
   font-size: calc(12.5px * var(--era-ui-scale, 1));
   color: #b4a9a2;
+
+  &.is-paused {
+    color: #f3d285;
+  }
+}
+
+.cue-pause-btn {
+  padding: 2px 9px;
+  border-radius: 4px;
+  font-size: calc(11.5px * var(--era-ui-scale, 1));
+  font-family: inherit;
+  background: rgba(26, 21, 34, 0.92);
+  border: 1px solid rgba(207, 168, 107, 0.45);
+  color: #f1d399;
+  cursor: pointer;
+  transition: all 0.14s ease;
+
+  &:hover:not(:disabled) {
+    background: rgba(207, 168, 107, 0.22);
+    border-color: #f3d285;
+    color: #fff6e0;
+  }
+
+  &:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+  }
 }
 
 .cue-arrow {

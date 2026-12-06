@@ -88,7 +88,18 @@ function renderBars(bars) {
         {{ sidebar.world.moonNote }}
       </div>
       <div v-if="sidebar.world.gold !== undefined" class="gold-row">
-        <span>金币</span>
+        <span class="gold-label-group">
+          <span>金币</span>
+          <button
+            v-if="isShortcutReady('116')"
+            type="button"
+            class="link-btn"
+            title="执行 [116] 打开露露姆的账本"
+            @click="emit('trigger-shortcut', '116')"
+          >
+            账本 ↗
+          </button>
+        </span>
         <b>{{ sidebar.world.gold }}</b>
       </div>
     </div>
@@ -442,6 +453,12 @@ function renderBars(bars) {
   font-size: calc(11.5px * var(--era-ui-scale, 1));
   color: #ffe680;
   margin-top: 3px;
+}
+
+.gold-label-group {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
 }
 
 .gold-row {

@@ -26,7 +26,7 @@ function getTextStyle(span) {
     lineHeight: 'inherit',
     opacity: span.opacity || 1,
     textAlignLast: span.textAlignLast,
-    textDecoration: span.title ? 'underline dotted' : '',
+    textDecoration: span.textDecoration || (span.title ? 'underline dotted' : ''),
     textShadow: span.textShadow,
   };
 }

@@ -288,6 +288,7 @@ onBeforeUnmount(() => {
 }
 
 .sl-top-bar {
+  flex: none;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -367,6 +368,7 @@ onBeforeUnmount(() => {
 }
 
 .autosave-card {
+  flex: none;
   width: 100%;
   text-align: left;
   font-family: inherit;

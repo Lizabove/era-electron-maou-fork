@@ -286,6 +286,7 @@ export function dispatchUiIntent(intent, meta = {}) {
           payload.dungeon ||
           payload.innerSanctum ||
           payload.infrastructure ||
+          payload.ledger ||
           payload.title)
       ) {
         shellState.subpageLineWatermark = Number(meta.totalLines || 0) + 1;

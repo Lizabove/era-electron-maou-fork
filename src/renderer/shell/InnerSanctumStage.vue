@@ -109,6 +109,9 @@ function trigger(acc, disabled = false) {
 
 <style scoped lang="scss">
 .sanctum-stage {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
   display: flex;
   flex-direction: column;
   gap: 14px;
@@ -117,6 +120,7 @@ function trigger(acc, disabled = false) {
 }
 
 .is-top-bar {
+  flex: none;
   display: flex;
   flex-wrap: wrap;
   align-items: center;
@@ -163,6 +167,7 @@ function trigger(acc, disabled = false) {
 }
 
 .is-rule-strip {
+  flex: none;
   padding: 9px 14px;
   border: 1px solid rgba(212, 168, 83, 0.24);
   border-radius: 8px;

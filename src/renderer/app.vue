@@ -789,10 +789,12 @@ function resetData() {
   };
   inputParam.value = {
     any: false,
+    carouselPaused: false,
     continue: false,
     disableBefore: true,
     hideInput: false,
     key: '',
+    pauseCapable: false,
     rule: [],
     useRule: true,
     val: '',
@@ -827,7 +829,9 @@ function returnFromButton(val) {
     }
   }
   inputParam.value.any = false;
+  inputParam.value.carouselPaused = false;
   inputParam.value.hideInput = false;
+  inputParam.value.pauseCapable = false;
   inputParam.value.rule = [];
   inputParam.value.useRule = true;
   inputParam.value.val = '';
@@ -971,6 +975,8 @@ function showInput(data) {
   inputParam.value.useRule = safeUndefinedCheck(data.config.useRule, true);
   inputParam.value.any = data.config.any;
   inputParam.value.hideInput = Boolean(data.config?.hideInput);
+  inputParam.value.pauseCapable = Boolean(data.config?.pauseCapable);
+  inputParam.value.carouselPaused = Boolean(data.config?.carouselPaused);
   if (data.config?.fromClear) {
     inputParam.value['continue'] = false;
   }

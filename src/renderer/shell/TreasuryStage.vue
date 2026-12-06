@@ -485,6 +485,9 @@ function trigger(acc, disabled = false) {
 
 <style scoped lang="scss">
 .treasury-stage {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
   display: flex;
   flex-direction: column;
   gap: 14px;
@@ -493,6 +496,7 @@ function trigger(acc, disabled = false) {
 }
 
 .tr-top-bar {
+  flex: none;
   display: flex;
   flex-wrap: wrap;
   align-items: center;
